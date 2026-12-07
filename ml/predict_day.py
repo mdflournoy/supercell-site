@@ -8,7 +8,8 @@ Keeps every supercell whose track enters the region (common.REGION_FILE, set wit
   <out>/<day>_tracks.csv      same layout as tracks/ (supercell_id, meso_id, time_utc, lat, lon, ...),
                               plus stage (det = model detection, back = traced back along the cell)
   <out>/<day>_summary.json    counts, times, settings
-  <out>/<day>_map.png         tracks over the day's maximum 3-6 km AzShear, with state lines
+  <out>/<day>_map.png         tracks colored by mid-level (3-6 km) AzShear (peak within 2 km, as on the website),
+                              traced-back parts dashed gray, over the day's maximum 3-6 km AzShear
 
   ML_BOX=25.5,41,-107,-88.5 ML_REGION=splains_states.geojson \\
     python ml/predict_day.py --day 20261205 --det det --frames work-detect/20261205 --out pred
@@ -26,7 +27,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from backtrack import BackParams, RefFrames, extend  # noqa: E402
-from common import DX_AZ, LAT0, LAT1, LON0, LON1, ML_DIR, MRMS_LAG_S, REGION_FILE, in_southeast  # noqa: E402
+from common import DX_AZ, LAT0, LAT1, LON0, LON1, ML_DIR, MRMS_LAG_S, REGION_FILE, in_southeast, latlon_to_rc  # noqa: E402
 from track import Params, group, link, to_tracks_csv  # noqa: E402
 
 SETTINGS = ML_DIR / "results" / "v2c" / "summary.json"
@@ -38,6 +39,48 @@ def settings():
     bk = {f.name for f in fields(BackParams)}
     return Params(**{k: v for k, v in s["settings"]["model"].items() if k in pk}), \
         BackParams(**{k: v for k, v in s["back"].items() if k in bk})
+
+
+AZ_RADIUS_KM = 2.0   # as scripts/azshear.py (website)
+AZ_MAX = 15.0        # top of the website's color scale (10^-3 s^-1)
+PLASMA = ["#0d0887", "#41049d", "#6a00a8", "#8f0da4", "#b12a90", "#cc4778", "#e16462", "#f2844b", "#fca636", "#fcce25", "#f0f921"]
+
+
+def add_azshear(pred: pd.DataFrame, frames_dir: Path) -> pd.DataFrame:
+    """Peak 0-2 and 3-6 km AzShear (10^-3 s^-1) within AZ_RADIUS_KM of each point, from the frame at its time."""
+    fr = pd.read_csv(frames_dir / "frames.csv")
+    names = dict(zip(fr.t.astype(float), fr.name))
+    ft = np.sort(fr.t.astype(float).to_numpy())
+    out = {"azshear_0_2km": np.full(len(pred), np.nan), "azshear_3_6km": np.full(len(pred), np.nan)}
+    pred = pred.reset_index(drop=True)
+    for t, idx in pred.groupby(pred.t.astype(float)).groups.items():
+        k = int(np.argmin(np.abs(ft - t)))
+        if abs(ft[k] - t) > 90:
+            continue
+        with np.load(frames_dir / "frames" / f"{names[ft[k]]}.npz") as d:
+            grids = {"azshear_0_2km": d["az02"], "azshear_3_6km": d["az36"]}
+        for i in idx:
+            la, lo = float(pred.lat[i]), float(pred.lon[i])
+            r, c = latlon_to_rc(la, lo)
+            dr = AZ_RADIUS_KM / 111.2 / DX_AZ
+            dc = AZ_RADIUS_KM / (111.2 * np.cos(np.radians(la))) / DX_AZ
+            r0, r1 = int(np.floor(r - dr)), int(np.ceil(r + dr)) + 1
+            c0, c1 = int(np.floor(c - dc)), int(np.ceil(c + dc)) + 1
+            jj, ii = np.mgrid[r0:r1, c0:c1]
+            inside = (((jj - r) / dr) ** 2 + ((ii - c) / dc) ** 2 <= 1)
+            for col, g in grids.items():
+                ok = inside & (jj >= 0) & (jj < g.shape[0]) & (ii >= 0) & (ii < g.shape[1])
+                v = g[jj[ok], ii[ok]]
+                v = v[v != -128]
+                if v.size:
+                    out[col][i] = float(v.max())
+    return pred.assign(**out)
+
+
+def az_color(v):
+    from matplotlib.colors import LinearSegmentedColormap
+    cm = LinearSegmentedColormap.from_list("plasma_site", PLASMA)
+    return cm(np.clip(np.nan_to_num(v, nan=0.0) / AZ_MAX, 0, 1))
 
 
 def max_azshear(frames_dir: Path) -> np.ndarray | None:
@@ -66,10 +109,8 @@ def draw_map(pred: pd.DataFrame, swath: np.ndarray | None, day: str, path: Path)
     if swath is not None:
         s = np.where(swath == -128, np.nan, swath.astype(np.float32))  # 10^-3 s^-1
         s = np.where(s >= 4, s, np.nan)
-        im = ax.imshow(s, extent=[LON0, LON1, LAT0, LAT1], origin="upper", cmap="Greys", vmin=0, vmax=20,
-                       alpha=0.7, interpolation="nearest", zorder=1)
-        cb = fig.colorbar(im, ax=ax, shrink=0.6, pad=0.01)
-        cb.set_label("Day's max 3–6 km AzShear (10⁻³ s⁻¹), ≥ 4 shown")
+        ax.imshow(s, extent=[LON0, LON1, LAT0, LAT1], origin="upper", cmap="Greys", vmin=0, vmax=25,
+                  alpha=0.45, interpolation="nearest", zorder=1)
     g = json.loads((ML_DIR / "static" / "us_states.geojson").read_text())
     region = {f["properties"].get("name") for f in json.loads((ML_DIR / "static" / REGION_FILE).read_text())["features"]}
     for f in g["features"]:
@@ -79,28 +120,37 @@ def draw_map(pred: pd.DataFrame, swath: np.ndarray | None, day: str, path: Path)
         for p in parts:
             r = np.asarray(p[0])
             ax.plot(r[:, 0], r[:, 1], color="#6b6b6b" if inr else "#b8b8b8", lw=1.0 if inr else 0.6, zorder=2)
-    cmap = plt.get_cmap("tab20")
-    for k, (sc, gsc) in enumerate(pred.groupby("supercell_id", sort=False)):
-        c = cmap(k % 20)
+    from matplotlib.collections import LineCollection
+    from matplotlib.colors import LinearSegmentedColormap, Normalize
+    for sc, gsc in pred.groupby("supercell_id", sort=False):
         for _, gm in gsc.groupby("meso_id"):
             gm = gm.sort_values("t")
             d, b = gm[gm.stage == "det"], gm[gm.stage == "back"]
             if len(b):
                 bb = pd.concat([b, d.head(1)])
-                ax.plot(bb.lon, bb.lat, color=c, lw=1.6, ls=(0, (1.5, 1.5)), zorder=3)
-            ax.plot(d.lon, d.lat, color=c, lw=2.2, zorder=4, solid_capstyle="round")
+                ax.plot(bb.lon, bb.lat, color="#8a8a8a", lw=1.4, ls=(0, (2, 1.6)), zorder=3)
+            if len(d) >= 2:
+                xy = d[["lon", "lat"]].to_numpy()
+                v = d["azshear_3_6km"].to_numpy(float)
+                seg = np.stack([xy[:-1], xy[1:]], 1)
+                vs = np.nanmean(np.stack([v[:-1], v[1:]]), 0)          # each segment: mean of its two ends
+                ax.add_collection(LineCollection(seg, colors=az_color(vs), linewidths=2.6, capstyle="round", zorder=4))
         s0 = gsc.sort_values("t").iloc[0]
-        ax.plot(s0.lon, s0.lat, "o", ms=4, color=c, zorder=5)
-        ax.annotate(sc, (s0.lon, s0.lat), xytext=(-4, 4), textcoords="offset points", ha="right", fontsize=8,
-                    fontweight="bold", color=c, zorder=6)
+        ax.plot(s0.lon, s0.lat, "o", ms=3.5, color="#555555", zorder=5)
+        ax.annotate(sc, (s0.lon, s0.lat), xytext=(-4, 4), textcoords="offset points", ha="right", fontsize=7.5,
+                    fontweight="bold", color="#333333", zorder=6)
+    sm = plt.cm.ScalarMappable(cmap=LinearSegmentedColormap.from_list("plasma_site", PLASMA), norm=Normalize(0, AZ_MAX))
+    cb2 = fig.colorbar(sm, ax=ax, shrink=0.6, pad=0.01)
+    cb2.set_label("Track: peak 3–6 km AzShear within 2 km (10⁻³ s⁻¹; ≥ 15 at top color)")
     ax.set_xlim(lo0, lo1); ax.set_ylim(la0, la1); ax.set_aspect(asp)
     ax.set_xlabel("Longitude"); ax.set_ylabel("Latitude")
     nsc = pred.supercell_id.nunique() if len(pred) else 0
     nm = pred.groupby(["supercell_id", "meso_id"]).ngroups if len(pred) else 0
     ax.set_title(f"{pd.Timestamp(day).strftime('%-d %b %Y')} · automated tracks (MesoNet v2, traced back to 35 dBZ) · "
                  f"{nsc} supercells, {nm} mesos", fontsize=11)
-    ax.legend(handles=[Line2D([], [], color="k", lw=2.2, label="Mesocyclone detected by the model"),
-                       Line2D([], [], color="k", lw=1.6, ls=(0, (1.5, 1.5)), label="Traced back along the reflectivity cell")],
+    ax.legend(handles=[Line2D([], [], color=PLASMA[6], lw=2.6, label="Mesocyclone detected by the model (colored by 3–6 km AzShear)"),
+                       Line2D([], [], color="#8a8a8a", lw=1.4, ls=(0, (2, 1.6)), label="Traced back along the reflectivity cell"),
+                       Line2D([], [], color="#bdbdbd", lw=6, alpha=0.6, label="Background: day's max 3–6 km AzShear")],
               loc="lower right", fontsize=8, framealpha=0.9)
     fig.tight_layout()
     fig.savefig(path)
@@ -132,11 +182,16 @@ def main() -> None:
         from track import letters
         pred = pred.assign(supercell_id=pred.supercell_id.map({s: letters(i) for i, s in enumerate(order)}))
     pred = extend(pred, RefFrames(Path(a.frames)), bp)
+    if len(pred):
+        pred = add_azshear(pred, Path(a.frames))
     csv = to_tracks_csv(pred, MRMS_LAG_S) if len(pred) else "supercell_id,meso_id,time_utc,lat,lon,dissipation,primary_sup\n"
-    if len(pred):  # add the stage column (det / back), in the same row order as to_tracks_csv
-        st = pred.sort_values(["supercell_id", "meso_id", "t"]).stage.fillna("det").to_list()
+    if len(pred):  # add stage (det / back) and AzShear columns, in the same row order as to_tracks_csv
+        srt = pred.sort_values(["supercell_id", "meso_id", "t"])
+        fmt = lambda v: "" if pd.isna(v) else str(int(v))  # noqa: E731
+        extra = [f"{st},{fmt(a02)},{fmt(a36)}" for st, a02, a36 in
+                 zip(srt.stage.fillna("det"), srt.azshear_0_2km, srt.azshear_3_6km)]
         lines = csv.rstrip("\n").split("\n")
-        csv = "\n".join([lines[0] + ",stage"] + [ln + "," + s for ln, s in zip(lines[1:], st)]) + "\n"
+        csv = "\n".join([lines[0] + ",stage,azshear_0_2km,azshear_3_6km"] + [ln + "," + x for ln, x in zip(lines[1:], extra)]) + "\n"
     (out / f"{a.day}_tracks.csv").write_text(csv)
     summ = {"day": a.day, "region": REGION_FILE, "box": [LAT0, LAT1, LON0, LON1], "frames": int(len(times)),
             "window_utc": [pd.Timestamp(times[0], unit="s", tz="UTC").isoformat(), pd.Timestamp(times[-1], unit="s", tz="UTC").isoformat()] if len(times) else None,
