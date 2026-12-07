@@ -81,9 +81,9 @@
         <!-- Warnings options: their own row under the toggles, so nothing above moves when Warnings is turned on -->
         <div class="nws-sub" id="nwsSub" hidden>
           <span class="nws-sub-title">Warnings:</span>
-          <label title="Special weather statements (SPS)"><input type="checkbox" id="warnSps"> Statements</label>
-          <label title="Severe thunderstorm warnings"><input type="checkbox" id="warnSvr" checked> Severe</label>
-          <label title="Tornado warnings"><input type="checkbox" id="warnTor" checked> Tornado</label>
+          <label title="Special weather statements (SPS)"><input type="checkbox" id="warnSps"> <span class="box sps-w"></span>Statements</label>
+          <label title="Severe thunderstorm warnings"><input type="checkbox" id="warnSvr" checked> <span class="box svr-w"></span>Severe</label>
+          <label title="Tornado warnings"><input type="checkbox" id="warnTor" checked> <span class="box tor-w"></span>Tornado</label>
         </div>
       </div>
       <div id="map"><div class="day-empty" id="dayEmpty" hidden>No automated mid-level mesocyclones found today.</div></div>
@@ -93,9 +93,6 @@
         <span class="key" data-tor><span class="sw path"></span>Tornado path (segment width ~ intensity)</span>
         <span class="key ai-only"><span class="sw edge"></span>Start or end at the edge of the analyzed area or 12Z–12Z window (likely cut off)</span>
         <span class="key radar-key" hidden><span class="dbz-bar"></span><span class="dbz-lab">5</span><span class="dbz-lab">75 dBZ</span>&nbsp;0.5° reflectivity</span>
-        <span class="key nws-key" data-k="TO" hidden><span class="box tor-w"></span>Tornado warning</span>
-        <span class="key nws-key" data-k="SV" hidden><span class="box svr-w"></span>Severe thunderstorm warning</span>
-        <span class="key nws-key" data-k="SPS" hidden><span class="box sps-w"></span>Special weather statement</span>
       </div>
     </div>
 

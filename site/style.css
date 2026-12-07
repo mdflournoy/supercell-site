@@ -126,8 +126,11 @@ button.ghost { background: transparent; }
 .legend .sw.tor { border-color: var(--tor); }
 .legend .sw.non { border-color: var(--nontor); }
 .legend .sw.path { border-top-width: 5px; border-color: var(--torpath); }
-.map-head .nws-sub { flex-basis: 100%; display: flex; justify-content: flex-end; gap: 14px; margin-top: -4px;
-  color: var(--ink-2); font-size: 13px; }
+.map-head { position: relative; }
+/* floats over the top edge of the map: takes no room, so neither the toggles nor the map move */
+.map-head .nws-sub { position: absolute; top: calc(100% + 8px); left: 12px; z-index: 1100; display: flex; gap: 14px;
+  align-items: center; padding: 6px 12px; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px;
+  box-shadow: var(--shadow); color: var(--ink-2); font-size: 13px; }
 .map-head .nws-sub-title { color: var(--muted); }
 .map-head .nws-sub[hidden] { display: none; }
 .legend .key[hidden] { display: none; }
@@ -146,10 +149,10 @@ button.ghost { background: transparent; }
 .radar-hint[hidden] { display: none; }
 .radar-hint button { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; }
 .radar-time .dim { color: var(--muted); font-weight: 400; }
-.legend .box { width: 16px; height: 11px; border: 2px solid; border-radius: 2px; }
-.legend .box.tor-w { border-color: var(--w-tor); background: color-mix(in srgb, var(--w-tor) 14%, transparent); }
-.legend .box.svr-w { border-color: var(--w-svr); background: color-mix(in srgb, var(--w-svr) 14%, transparent); }
-.legend .box.sps-w { border-color: var(--w-sps); border-style: dashed; background: color-mix(in srgb, var(--w-sps) 14%, transparent); }
+.legend .box, .nws-sub .box { width: 16px; height: 11px; border: 2px solid; border-radius: 2px; }
+.legend .box.tor-w, .nws-sub .box.tor-w { border-color: var(--w-tor); background: color-mix(in srgb, var(--w-tor) 14%, transparent); }
+.legend .box.svr-w, .nws-sub .box.svr-w { border-color: var(--w-svr); background: color-mix(in srgb, var(--w-svr) 14%, transparent); }
+.legend .box.sps-w, .nws-sub .box.sps-w { border-color: var(--w-sps); border-style: dashed; background: color-mix(in srgb, var(--w-sps) 14%, transparent); }
 .legend .dot { width: 8px; height: 8px; border-radius: 1px; background: var(--surface); border: 2px solid var(--ink-2); }
 
 .leaflet-container { font: inherit; }
