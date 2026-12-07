@@ -68,11 +68,11 @@
   <section class="grid-main">
     <div class="card map-card">
       <div class="map-head">
-        <h2 style="margin:0">Mesocyclone tracks &amp; tornadoes <span class="globe-badge"><a href="./">globe map</a></span></h2>
+        <h2 style="margin:0">Mesocyclone tracks<span class="hand-only"> &amp; tornadoes</span> <span class="globe-badge"><a href="./">globe map</a></span></h2>
         <div class="toggles">
-          <label><input type="checkbox" id="showNon" checked> Nontornadic mesos</label>
-          <label><input type="checkbox" id="showTorM" checked> Tornadic mesos</label>
-          <label><input type="checkbox" id="showPaths"> Tornado paths</label>
+          <label><input type="checkbox" id="showNon" checked> <span class="hand-only">Nontornadic mesos</span><span class="ai-only">Mesocyclones</span></label>
+          <label class="hand-only"><input type="checkbox" id="showTorM" checked> Tornadic mesos</label>
+          <label id="pathsLbl"><input type="checkbox" id="showPaths"> Tornado paths</label>
           <label title="HRRR inflow slices (40 km, 90°) at each top of the hour; hover one for its sounding"><input type="checkbox" id="showEnv"> Environments</label>
           <label id="radarLbl" class="is-off" title="Pick a single day to show radar"><input type="checkbox" id="showRadar" disabled> Radar</label>
           <label title="NWS warnings and special weather statements issued for the tracked storms (polygons as issued)"><input type="checkbox" id="showWarn"> Warnings</label>
@@ -88,10 +88,10 @@
       </div>
       <div id="map"><div class="day-empty" id="dayEmpty" hidden>No automated mid-level mesocyclones found today.</div></div>
       <div class="legend">
-        <span class="key"><span class="sw tor"></span>Tornadic mesocyclone</span>
-        <span class="key"><span class="sw non"></span>Nontornadic mesocyclone</span>
-        <span class="key"><span class="sw path"></span>Tornado path (segment width ~ intensity)</span>
-        <span class="key auto-only"><span class="sw edge"></span>Start or end at the edge of the analyzed area or 12Z–12Z window (likely cut off)</span>
+        <span class="key hand-only"><span class="sw tor"></span>Tornadic mesocyclone</span>
+        <span class="key"><span class="sw non"></span><span class="hand-only">Nontornadic mesocyclone</span><span class="ai-only">Mesocyclone</span></span>
+        <span class="key" data-tor><span class="sw path"></span>Tornado path (segment width ~ intensity)</span>
+        <span class="key ai-only"><span class="sw edge"></span>Start or end at the edge of the analyzed area or 12Z–12Z window (likely cut off)</span>
         <span class="key radar-key" hidden><span class="dbz-bar"></span><span class="dbz-lab">5</span><span class="dbz-lab">75 dBZ</span>&nbsp;0.5° reflectivity</span>
         <span class="key nws-key" data-k="TO" hidden><span class="box tor-w"></span>Tornado warning</span>
         <span class="key nws-key" data-k="SV" hidden><span class="box svr-w"></span>Severe thunderstorm warning</span>
@@ -101,7 +101,7 @@
 
     <aside class="side">
       <div class="kpis" id="kpis"></div>
-      <div class="card">
+      <div class="card" data-tor>
         <div class="donuts">
           <div class="donut-row">
             <div class="donut-box"><canvas id="pieSc"></canvas><div class="donut-center" id="pieScC"></div></div>
@@ -140,14 +140,14 @@
             <option value="mid">Mid-level AzShear</option>
           </select>
         </label>
-        <label class="strongest-opt" hidden>Tornadic peak
+        <label class="strongest-opt" data-tor hidden>Tornadic peak
           <select id="envPeakTor">
             <option value="tor">Strongest tornado</option>
             <option value="lo">Low-level AzShear</option>
             <option value="mid">Mid-level AzShear</option>
           </select>
         </label>
-        <label>Tornadic by
+        <label data-tor>Tornadic by
           <select id="envClass">
             <option value="sc">Supercell</option>
             <option value="meso">Mesocyclone</option>
@@ -175,12 +175,12 @@
     </section>
 
     <section class="grid-bottom">
-      <div class="card">
+      <div class="card" data-tor>
         <h2>Tornado ratings</h2>
         <p class="hint">Maximum segment rating along each track</p>
         <div class="chart-box"><canvas id="barEF"></canvas></div>
       </div>
-      <div class="card">
+      <div class="card" data-tor>
         <h2>Time from track start to first tornado</h2>
         <p class="hint" id="ttHint"></p>
         <div class="chart-box"><canvas id="histTT"></canvas></div>
@@ -206,17 +206,17 @@
     </section>
 
     <section class="grid-pair">
-      <div class="card">
+      <div class="card" data-tor>
         <h2>Tornadoes per supercell</h2>
         <p class="hint" id="tpsHint"></p>
         <div class="chart-box"><canvas id="histTPS"></canvas></div>
       </div>
-      <div class="card">
+      <div class="card" data-tor>
         <h2>Tornadoes per mesocyclone</h2>
         <p class="hint" id="tpmHint"></p>
         <div class="chart-box"><canvas id="histTPM"></canvas></div>
       </div>
-      <div class="card">
+      <div class="card" data-tor>
         <div class="card-head">
           <div>
             <h2>Tornado chronology</h2>

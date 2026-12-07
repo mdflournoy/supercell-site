@@ -32,6 +32,11 @@
   const AUTO = new URLSearchParams(location.search).has("auto");
   const SFX = AUTO ? "-auto" : "";
   document.body.classList.toggle("auto-mode", AUTO);
+  if (AUTO) { // AI part: tornado paths don't exist for automated tracks (yet)
+    $("showPaths").checked = false; $("showPaths").disabled = true;
+    $("pathsLbl").classList.add("is-off"); $("pathsLbl").title = "Not available for automated tracks (yet)";
+    document.querySelectorAll("[data-tor]").forEach((el) => { el.title = "Not available for automated tracks (yet)"; el.querySelectorAll("select, input, button").forEach((c) => (c.disabled = true)); });
+  }
   if ($("autoBtn")) {
     $("autoBtn").setAttribute("aria-pressed", AUTO);
     $("autoBtn").title = AUTO ? "Back to the hand-tracked days" : "Show only the automated-track days (MesoNet v2)";
@@ -1347,12 +1352,12 @@
 
     // KPIs
     const sig = tors.filter((t) => t.ncei && efNum(t.ef) >= 2).length;
-    const kpi = (v, k, s) => `<div class="kpi"><div class="v">${v}</div><div class="k">${k}</div><div class="s">${s}</div></div>`;
+    const kpi = (v, k, s, tor = false) => `<div class="kpi${tor ? " tor-na" : ""}"${tor && AUTO ? ' title="Not available for automated tracks (yet)"' : ""}><div class="v">${v}</div><div class="k">${k}</div><div class="s">${s}</div></div>`;
     $("kpis").innerHTML =
-      kpi(scs.length, "Supercells", `${days} day${days === 1 ? "" : "s"} · ${torSc.length} tornadic`) +
+      kpi(scs.length, "Supercells", `${days} day${days === 1 ? "" : "s"}${AUTO ? "" : ` · ${torSc.length} tornadic`}`) +
       kpi(allMesos.length, "Mesocyclones", scs.length ? `${(allMesos.length / scs.length).toFixed(2)} per supercell` : "—") +
-      kpi(tors.length, "Linked tornadoes", `${sig} rated EF2+`) +
-      kpi(tts.length ? dur(median(tts)) : "—", "Median time to 1st tornado", tts.length ? `${tts.length} tornadic supercell${tts.length === 1 ? "" : "s"}` : "no timed tornadoes") +
+      kpi(tors.length, "Linked tornadoes", `${sig} rated EF2+`, true) +
+      kpi(tts.length ? dur(median(tts)) : "—", "Median time to 1st tornado", tts.length ? `${tts.length} tornadic supercell${tts.length === 1 ? "" : "s"}` : "no timed tornadoes", true) +
       kpi(`${nf(totKm)} km`, "Total meso track length", allMesos.length ? `${nf(totKm * 0.621371)} mi${DOT}${nf(totKm / allMesos.length)} km per meso` : "—") +
       kpi(`${nf(totMin / 60, totMin < 600 ? 1 : 0)} h`, "Total meso duration", allMesos.length ? `${dur(totMin / allMesos.length)} per meso` : "—");
 
