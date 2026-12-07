@@ -47,9 +47,10 @@ jobs:
         run: python ml/build_frames.py --file ${{ inputs.day }} --start ${{ inputs.start }} --end ${{ inputs.end }} --out ml-out
       - name: Detect mesocyclones
         run: |
-          tar -cf ${{ inputs.day }}_frames.tar -C ml-out ${{ inputs.day }}
+          tar -cf ${{ inputs.day }}.tar -C ml-out ${{ inputs.day }}
           gh release download ${{ inputs.model_tag }} -R ${{ github.repository }} -p "mesonet.pt" -D model
-          python ml/detect.py --tar ${{ inputs.day }}_frames.tar --model model/mesonet.pt --out det
+          python ml/detect.py --tar ${{ inputs.day }}.tar --model model/mesonet.pt --out det
+          mv ${{ inputs.day }}.tar ${{ inputs.day }}_frames.tar
       - name: Track, trace back, map
         run: python ml/predict_day.py --day ${{ inputs.day }} --det det --frames work-detect/${{ inputs.day }} --out pred
       - name: Store results
