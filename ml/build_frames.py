@@ -189,10 +189,15 @@ def main() -> None:
     ap.add_argument("--out", default="ml-out")
     ap.add_argument("--workers", type=int, default=max(2, os.cpu_count() or 2))
     ap.add_argument("--max-frames", type=int, default=0, help="testing: stop after this many frames")
+    ap.add_argument("--start", help="window start (UTC, e.g. 2026-12-05T12:00) for a day without a track file")
+    ap.add_argument("--end", help="window end (UTC)")
     a = ap.parse_args()
     started = time.time()
     tr = read_tracks()
-    w0, w1 = analysis_windows(tr)[a.file]
+    if a.start and a.end:
+        w0, w1 = (pd.Timestamp(v, tz="UTC").timestamp() for v in (a.start, a.end))
+    else:
+        w0, w1 = analysis_windows(tr)[a.file]
     out_dir = Path(a.out) / a.file
     (out_dir / "frames").mkdir(parents=True, exist_ok=True)
     status = {"file": a.file, "window": [datetime.fromtimestamp(x, timezone.utc).isoformat() for x in (w0, w1)]}

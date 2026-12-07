@@ -19,6 +19,7 @@ from __future__ import annotations
 import io
 import json
 import math
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -31,6 +32,11 @@ REPO = ML_DIR.parent
 # ---------------------------------------------------------------------------- grid
 LAT0, LAT1 = 28.0, 40.5        # box edges (degrees)
 LON0, LON1 = -97.5, -77.5
+# Applying the trained model elsewhere: ML_BOX="lat0,lat1,lon0,lon1" moves the box and ML_REGION names the
+# states file (in ml/static/) used in place of the Southeast states. Training and scoring use the defaults.
+if os.environ.get("ML_BOX"):
+    LAT0, LAT1, LON0, LON1 = (float(v) for v in os.environ["ML_BOX"].split(","))
+REGION_FILE = os.environ.get("ML_REGION", "se_states.geojson")
 DX_AZ = 0.005                  # MRMS AzShear grid spacing
 DX_REF = 0.01                  # MRMS reflectivity grid spacing
 
@@ -99,7 +105,7 @@ def nearest_radar(lat, lon):
 
 # ---------------------------------------------------------------------------- Southeast mask
 def se_polygons():
-    g = json.loads((ML_DIR / "static" / "se_states.geojson").read_text())
+    g = json.loads((ML_DIR / "static" / REGION_FILE).read_text())
     polys = []
     for f in g["features"]:
         geom = f["geometry"]

@@ -1,0 +1,63 @@
+name: ML - track a new day
+
+# Applies the best tracking model (MesoNet v2 + retuned tracker + backward tracing to 35 dBZ, ml/results/v2c)
+# to a day with no hand-made tracks, over any box and set of states: builds the MRMS frames
+# (ml/build_frames.py), detects mesos (ml/detect.py), then tracks and maps them (ml/predict_day.py).
+# Results go to the "ml-predict-v1" pre-release as <day>_tracks.csv, <day>_summary.json, <day>_map.png
+# (and <day>_detections.csv.gz, <day>_frames.tar for later work). Manual only; does not touch the website.
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Name for the day (YYYYMMDD)"
+        default: "20261205"
+      start:
+        description: "Window start (UTC)"
+        default: "2026-12-05T12:00"
+      end:
+        description: "Window end (UTC)"
+        default: "2026-12-06T12:00"
+      box:
+        description: "Grid box: lat0,lat1,lon0,lon1"
+        default: "25.5,41.0,-107.0,-88.5"
+      region:
+        description: "States file in ml/static/ (supercells must enter these states)"
+        default: "splains_states.geojson"
+      model_tag:
+        description: "Release holding mesonet.pt"
+        default: "ml-model-v1"
+
+permissions:
+  contents: write
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      ML_BOX: ${{ inputs.box }}
+      ML_REGION: ${{ inputs.region }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install numpy pandas requests pygrib matplotlib && pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: MRMS frames
+        run: python ml/build_frames.py --file ${{ inputs.day }} --start ${{ inputs.start }} --end ${{ inputs.end }} --out ml-out
+      - name: Detect mesocyclones
+        run: |
+          tar -cf ${{ inputs.day }}_frames.tar -C ml-out ${{ inputs.day }}
+          gh release download ${{ inputs.model_tag }} -R ${{ github.repository }} -p "mesonet.pt" -D model
+          python ml/detect.py --tar ${{ inputs.day }}_frames.tar --model model/mesonet.pt --out det
+      - name: Track, trace back, map
+        run: python ml/predict_day.py --day ${{ inputs.day }} --det det --frames work-detect/${{ inputs.day }} --out pred
+      - name: Store results
+        if: always()
+        run: |
+          gh release view ml-predict-v1 -R ${{ github.repository }} >/dev/null 2>&1 || gh release create ml-predict-v1 -R ${{ github.repository }} \
+            --prerelease --title "ML tracks for new days" --notes "Automated mesocyclone/supercell tracks for days without hand-made tracks (.github/workflows/ml-predict.yml)."
+          files=$(ls pred/* det/${{ inputs.day }}_detections.csv.gz ${{ inputs.day }}_frames.tar ml-out/${{ inputs.day }}/status.json 2>/dev/null || true)
+          [ -f ml-out/${{ inputs.day }}/status.json ] && cp ml-out/${{ inputs.day }}/status.json ${{ inputs.day }}_status.json && files="$files ${{ inputs.day }}_status.json"
+          echo "$files"
+          [ -n "$files" ] && gh release upload ml-predict-v1 -R ${{ github.repository }} $(echo $files | tr ' ' '\n' | grep -v '/status.json$') --clobber
