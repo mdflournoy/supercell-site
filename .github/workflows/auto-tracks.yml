@@ -1,0 +1,216 @@
+name: Automated tracks (12Z)
+
+# The automated half of the site. Every day at 12Z it runs the tracking model (MesoNet v2, retuned
+# tracker, backward tracing to 35 dBZ; ml/results/v2c) on the convective day that just ended (12Z-12Z),
+# inside SPC's 1300Z Day 1 Marginal-or-greater area grown by 100 km (ml/auto_area.py). Then it does for
+# those days what the midnight update does for the hand-made tracks -- HRRR environments, NWS products,
+# radar loops -- builds the separate site files (data-auto.json, env-auto.json, warnings-auto.json,
+# radar-auto/) and republishes the site. The hand-made data is taken unchanged from the live site.
+#
+# Days missed in the last week (failed runs) are caught up, up to MAX_DAYS per run. "Run workflow" with a
+# day (YYYYMMDD) processes that day again.
+on:
+  schedule:
+    - cron: "20 12 * * *"
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Day to (re)process, YYYYMMDD (blank = yesterday + catch-up)"
+        default: ""
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: auto-tracks
+  cancel-in-progress: false
+
+env:
+  FIRST_DAY: "20261205"   # automated days start here
+  MAX_DAYS: "3"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      runs: ${{ steps.p.outputs.runs }}
+      days: ${{ steps.p.outputs.days }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests shapely pyproj pyshp
+      - id: p
+        run: |
+          python3 - "${{ inputs.day }}" <<'EOF'
+          import json, os, subprocess, sys
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+          req = (sys.argv[1] or "").strip()
+          done = json.loads(Path("auto/days.json").read_text()) if Path("auto/days.json").exists() else {}
+          if req:
+              days = [req]
+          else:
+              today = datetime.now(timezone.utc).date()
+              cand = [(today - timedelta(n)).strftime("%Y%m%d") for n in range(7, 0, -1)]
+              days = [d for d in cand if d >= os.environ["FIRST_DAY"] and d not in done][-int(os.environ["MAX_DAYS"]):]
+          runs, ok_days = [], []
+          for d in days:
+              r = subprocess.run([sys.executable, "ml/auto_area.py", "--day", d, "--out", f"auto-work/{d}"], capture_output=True, text=True)
+              print(r.stdout, r.stderr)
+              info = json.loads(Path(f"auto-work/{d}/outlook.json").read_text()) if Path(f"auto-work/{d}/outlook.json").exists() else {}
+              if info.get("status") in ("ok", "no_mrgl"):
+                  ok_days.append(d)
+              for j in json.loads(Path(f"auto-work/{d}/jobs.json").read_text()) if Path(f"auto-work/{d}/jobs.json").exists() else []:
+                  runs.append({"day": d, **j})
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"runs={json.dumps(runs)}\n")
+              f.write(f"days={json.dumps(ok_days)}\n")
+          print("days:", ok_days, "runs:", runs)
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auto-work
+          path: auto-work/
+          retention-days: 7
+
+  track:
+    needs: plan
+    if: needs.plan.outputs.runs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        run: ${{ fromJSON(needs.plan.outputs.runs) }}
+    env:
+      ML_BOX: ${{ matrix.run.box }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install numpy pandas requests pygrib matplotlib shapely pyproj pyshp && pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with: { name: auto-work, path: auto-work }
+      - name: MRMS frames, detection, tracking (area ${{ matrix.run.job }})
+        run: |
+          D=${{ matrix.run.day }}
+          export ML_REGION="$GITHUB_WORKSPACE/auto-work/$D/${{ matrix.run.region }}"
+          s="${D:0:4}-${D:4:2}-${D:6:2}T12:00"; e=$(date -u -d "${D} + 1 day" +%Y-%m-%dT12:00)
+          python ml/build_frames.py --file $D --start $s --end $e --out ml-out
+          tar -cf $D.tar -C ml-out $D
+          gh release download ml-model-v1 -R ${{ github.repository }} -p "mesonet.pt" -D model
+          python ml/detect.py --tar $D.tar --model model/mesonet.pt --out det
+          python ml/predict_day.py --day $D --det det --frames work-detect/$D --out pred/a${{ matrix.run.job }} --restrict
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pred-${{ matrix.run.day }}-a${{ matrix.run.job }}
+          path: pred/
+          retention-days: 7
+
+  publish:
+    needs: [plan, track]
+    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.days != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt && pip install shapely pyproj pyshp pillow arm_pyart
+      - uses: actions/download-artifact@v4
+        with: { name: auto-work, path: auto-work }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "pred-*", path: pred-art }
+        continue-on-error: true
+      - name: Record the days (tracks-auto/, auto/days.json)
+        run: |
+          for D in $(echo '${{ needs.plan.outputs.days }}' | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)))'); do
+            mkdir -p pred/$D
+            for d in pred-art/pred-$D-*; do [ -d "$d" ] && cp -r "$d"/* pred/$D/; done
+            # a day whose area runs did not all finish is left for the next run (not recorded)
+            want=$(python3 -c "import json; print(len(json.load(open('auto-work/$D/jobs.json'))))")
+            have=$(ls pred/$D/a*/${D}_tracks.csv 2>/dev/null | wc -l)
+            if [ "$have" -lt "$want" ]; then echo "$D: $have of $want area runs finished; retrying next time"; continue; fi
+            python ml/auto_merge.py --day $D --work auto-work/$D --pred pred/$D
+          done
+      - run: mkdir -p tracks-auto auto
+      - name: HRRR environments (env-auto-profiles/, env-auto-params/)
+        continue-on-error: true
+        run: python scripts/hrrr_env.py --tracks tracks-auto --profiles env-auto-profiles --params env-auto-params --cache env-cache/cache.jsonl --status env-cache/status-auto.json --max-minutes 120
+      - name: NWS products (nws-cache-auto/)
+        continue-on-error: true
+        run: python scripts/nws_products.py --tracks tracks-auto --cache nws-cache-auto --max-minutes 30
+      - name: Radar loops (radarauto_<day>.tar in the radar-frames release)
+        continue-on-error: true
+        run: |
+          python scripts/radar_frames.py --plan --tracks tracks-auto --manifest radar-cache/manifest-auto.json > rplan.json
+          cat rplan.json
+          python3 - <<'EOF'
+          import json, subprocess, sys
+          from pathlib import Path
+          plan = json.load(open("rplan.json"))
+          man_p = Path("radar-cache/manifest-auto.json"); man = json.loads(man_p.read_text()) if man_p.exists() else {}
+          for b in plan["build"]:
+              ev = b["event"]
+              r = subprocess.run([sys.executable, "scripts/radar_frames.py", "--event", ev, "--tracks", "tracks-auto", "--out", "radar-auto", "--workers", "4"])
+              if r.returncode: continue
+              subprocess.run(["tar", "-cf", f"radarauto_{ev}.tar", "-C", "radar-auto", ev], check=True)
+              if subprocess.run(["gh", "release", "upload", "radar-frames", f"radarauto_{ev}.tar", "--clobber"]).returncode == 0:
+                  man[ev] = b["fp"]
+          for ev in plan["drop"]:
+              subprocess.run(["gh", "release", "delete-asset", "radar-frames", f"radarauto_{ev}.tar", "-y"])
+              man.pop(ev, None)
+          man_p.parent.mkdir(exist_ok=True); man_p.write_text(json.dumps(dict(sorted(man.items())), indent=1) + "\n")
+          EOF
+      - name: Save to the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A tracks-auto auto env-auto-profiles env-auto-params env-cache nws-cache-auto radar-cache
+          if git diff --cached --quiet; then echo "no changes"; else
+            git commit -m "Automated tracks: $(echo '${{ needs.plan.outputs.days }}' | tr -d '[]\"')"
+            for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 10; done
+          fi
+      - name: Build the automated site files
+        run: |
+          python scripts/build_data.py --raw tracks-auto --days-meta auto/days.json --env-params env-auto-params \
+            --env-profiles env-auto-profiles --nws-cache nws-cache-auto --out site/data-auto.json
+      - name: Hand-tracked site files, unchanged, from the live site
+        run: |
+          base=$(gh api repos/${{ github.repository }}/pages --jq .html_url)
+          for f in data.json env.json warnings.json; do curl -fsSL "${base%/}/$f" -o site/$f; done
+          python3 -c "import json; [json.load(open(f'site/{f}')) for f in ('data.json','env.json','warnings.json')]"
+      - name: Radar loops -> site/radar/, site/radar-auto/
+        continue-on-error: true
+        run: |
+          mkdir -p site/radar site/radar-auto radar-tars
+          gh release download radar-frames -R ${{ github.repository }} -p 'radar_*.tar' -p 'radarauto_*.tar' -D radar-tars --clobber
+          for f in radar-tars/radar_*.tar; do [ -f "$f" ] && tar -xf "$f" -C site/radar; done
+          for f in radar-tars/radarauto_*.tar; do [ -f "$f" ] && tar -xf "$f" -C site/radar-auto; done
+          du -sh site site/radar site/radar-auto
+      - name: Cache-bust app.js / style.css
+        run: sed -i "s/app\.js\"/app.js?v=${GITHUB_SHA::7}\"/; s/style\.css\"/style.css?v=${GITHUB_SHA::7}\"/; s/lgl\.js\"/lgl.js?v=${GITHUB_SHA::7}\"/" site/index.html site/flat.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

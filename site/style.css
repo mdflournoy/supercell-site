@@ -13,6 +13,7 @@
   --non-before: #86b6ef; --non-between: #2a78d6; --non-after: #104281;   /* nontornadic (categorical slot 1) */
   --tor: #e34948;      /* tornadic (categorical slot 8) */
   --torpath: #0b0b0b;  /* tornado damage path: heavy ink line */
+  --edge: #e00000;     /* automated tracks: start/end likely cut off (outline; not the tornadic color) */
   --accent: #2a78d6;
   --az-nodata: #b9b7b0;
   --w-tor: #d1131b; --w-svr: #e08a00; --w-sps: #a07a3c;   /* NWS warning colors: tornado red, severe orange, statement tan */
@@ -389,3 +390,13 @@ footer a { color: var(--ink-2); }
 .globe-mode .maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink-2); font-size: 11px; }
 .globe-mode .maplibregl-ctrl-attrib a { color: var(--ink-2); }
 .globe-mode .lgl-ctrl.radar-time { margin: 0 10px 6px 0; }
+
+/* ---- automated-track view (?auto) */
+#autoBtn[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.auto-only { display: none !important; }
+body.auto-mode .auto-only { display: inline-flex !important; }
+.legend .sw.edge { border-color: var(--nontor); box-shadow: 0 -1.5px 0 3.5px color-mix(in srgb, var(--edge) 55%, transparent); margin: 0 4px; }
+.day-empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1000; pointer-events: none;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--ring); border-radius: 10px; box-shadow: var(--shadow);
+  padding: 12px 18px; font: 600 15px/1.4 system-ui, sans-serif; text-align: center; max-width: calc(100% - 40px); }
+.day-empty[hidden] { display: none; }

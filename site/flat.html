@@ -27,6 +27,9 @@
       <span class="sub" id="updated">Loading…</span>
     </div>
     <div class="top-actions">
+      <button class="icon-btn ghost" id="autoBtn" aria-pressed="false" title="Show only the automated-track days (MesoNet v2)" aria-label="Automated tracks">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>
+      </button>
       <button class="icon-btn ghost" id="themeBtn" title="Toggle light/dark" aria-label="Toggle light/dark theme">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
@@ -81,11 +84,12 @@
           <button id="fitBtn" style="padding:4px 10px">Zoom to tracks</button>
         </div>
       </div>
-      <div id="map"></div>
+      <div id="map"><div class="day-empty" id="dayEmpty" hidden>No automated mid-level mesocyclones found today.</div></div>
       <div class="legend">
         <span class="key"><span class="sw tor"></span>Tornadic mesocyclone</span>
         <span class="key"><span class="sw non"></span>Nontornadic mesocyclone</span>
         <span class="key"><span class="sw path"></span>Tornado path (segment width ~ intensity)</span>
+        <span class="key auto-only"><span class="sw edge"></span>Start or end at the edge of the analyzed area or 12Z–12Z window (likely cut off)</span>
         <span class="key radar-key" hidden><span class="dbz-bar"></span><span class="dbz-lab">5</span><span class="dbz-lab">75 dBZ</span>&nbsp;0.5° reflectivity</span>
         <span class="key nws-key" data-k="TO" hidden><span class="box tor-w"></span>Tornado warning</span>
         <span class="key nws-key" data-k="SV" hidden><span class="box svr-w"></span>Severe thunderstorm warning</span>

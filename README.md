@@ -206,6 +206,30 @@ Each MRMS file is processed once; results are cached in `azshear-cache/cache.csv
 runs only fetch what new or edited tracks need. A run spends at most ~4 hours on MRMS and
 resumes where it left off on the next run; `azshear-cache/status.json` summarizes the last run.
 
+## Automated tracks (12Z update; `tracks-auto/`, `auto/`)
+
+The computer button next to the day/night button switches the whole page to the **automated-track days**
+(`?auto`): the map, charts, tables and day list then come only from `data-auto.json`, `env-auto.json`,
+`warnings-auto.json` and `radar-auto/`, so nothing from those days touches the hand-tracked statistics.
+
+`.github/workflows/auto-tracks.yml` runs every day at 12:20 UTC on the convective day that just ended
+(12Z–12Z), catching up missed days of the past week (up to 3 per run); "Run workflow" with a day redoes it:
+
+1. `ml/auto_area.py`: SPC's 1300Z Day 1 categorical outlook, Marginal or greater, grown by 100 km (any
+   shape). Separate risk areas are separate runs.
+2. `ml/build_frames.py` + `ml/detect.py` + `ml/predict_day.py --restrict`: MRMS frames for each area's
+   bounding box, MesoNet v2 detections kept only inside the buffered area, the retuned tracker, backward
+   tracing to 35 dBZ (stopped at the area's edge), and AzShear along each track. A meso whose first or last
+   point is within 10 km of the area's edge, or within 10 min of 12Z at either end of the window, is
+   flagged (`edge_start` / `edge_end`): the map draws a red outline around it and says why.
+3. `ml/auto_merge.py`: the day's tracks to `tracks-auto/<day>.csv`; every processed day to
+   `auto/days.json` with its status. Days with no Marginal+ area or no supercells are listed too and show
+   "No automated mid-level mesocyclones found today." on the map.
+4. HRRR environments (`env-auto-*`), NWS products (`nws-cache-auto/`) and radar loops (`radarauto_<day>.tar`
+   in the `radar-frames` release), `data-auto.json` etc., and a site deploy that takes the hand-tracked
+   files unchanged from the live site. The midnight update is unchanged and also republishes the automated
+   files from what was saved.
+
 ## Radar loops (`radar-cache/`, release `radar-frames`)
 
 `scripts/radar_frames.py` builds, for each event, a loop of lowest-tilt (0.5°) reflectivity every 5 min

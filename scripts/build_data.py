@@ -107,6 +107,8 @@ def main() -> None:
     ap.add_argument("--env-params", default=None, help="folder of HRRR inflow parameters (env-params/)")
     ap.add_argument("--env-profiles", default=None, help="folder of HRRR inflow soundings (env-profiles/)")
     ap.add_argument("--nws-cache", default=None, help="folder of downloaded NWS warnings/statements (nws-cache/)")
+    ap.add_argument("--days-meta", default=None, help="automated tracks: auto/days.json (adds days with no tracks, "
+                    "and each day's status); outputs are then named data-auto.json, env-auto.json, warnings-auto.json")
     a = ap.parse_args()
 
     allcsv = sorted(p for p in Path(a.raw).rglob("*") if p.suffix.lower() == ".csv" and p.name != "id_map.csv")
@@ -121,7 +123,8 @@ def main() -> None:
         im = pd.read_csv(idmap, dtype=str, keep_default_na=False)
         for r in im.itertuples():
             orig[(r.file, r.new_supercell, r.new_meso)] = (r.old_supercell, r.old_meso)
-    if not files:
+    days_meta = json.loads(Path(a.days_meta).read_text()) if a.days_meta and Path(a.days_meta).exists() else None
+    if not files and days_meta is None:
         sys.exit(f"No MesoTrack CSVs in {a.raw}")
     db = tordb.TorDB(db_files) if db_files else None
     if db is None:
@@ -171,6 +174,16 @@ def main() -> None:
                 "pts": [[int(r.t), round(float(r.lat), 4), round(float(r.lon), 4)] for r in g.itertuples()],
                 "tor": [],
             })
+            # automated tracks: start/end at the edge of the analysed area or time ("area", "time", "area+time")
+            if "edge_start" in g:
+                e0 = str(g["edge_start"].fillna("").iloc[0]).strip(); e1 = str(g["edge_end"].fillna("").iloc[0]).strip()
+                if e0 or e1:
+                    mesos[mi]["edge"] = [e0, e1]
+            # automated tracks carry their own AzShear (peak within 2 km at each point; ml/predict_day.py)
+            if "azshear_3_6km" in g:
+                num = lambda v: None if v is None or str(v).strip() in ("", "nan") else round(float(v), 3)  # noqa: E731
+                mesos[mi]["az"] = [[int(r.t), round(float(r.lat), 4), round(float(r.lon), 4), num(r.azshear_0_2km), num(r.azshear_3_6km)]
+                                   for r in g.itertuples()]
             supercells[si]["mesos"].append(mi)
             meso_lookup[f"{sc}{mid}".upper()] = mi
         for key, ev in links:
@@ -179,6 +192,22 @@ def main() -> None:
                 problems.append(f"{path.name}: tornado link '{key}' doesn't match any meso")
                 continue
             pending_links.append((mi, ev, path.name))
+
+    # automated tracks: every processed day is a case, also days with no tracks (status explains why), by date
+    if days_meta is not None:
+        have = {c["file"][:8] for c in cases}
+        for day, rec in days_meta.items():
+            if day not in have:
+                cases.append({"date": f"{day[:4]}-{day[4:6]}-{day[6:8]}", "file": f"{day}.csv", "sc": []})
+        for c in cases:
+            rec = days_meta.get(c["file"][:8], {})
+            c["auto"] = {k: rec.get(k) for k in ("status", "max_cat", "areas") if k in rec}
+        order = sorted(range(len(cases)), key=lambda i: cases[i]["date"])
+        new_of = {old: new for new, old in enumerate(order)}
+        cases = [cases[i] for i in order]
+        for sc_ in supercells:
+            sc_["case"] = new_of[sc_["case"]]
+    sfx = "-auto" if days_meta is not None else ""
 
     # MRMS AzShear series per meso: [[epoch, lat, lon, low, mid], ...] (values in 1e-3 s^-1)
     n_az = 0
@@ -266,7 +295,7 @@ def main() -> None:
                     "prof": prof,
                     "v": [sig(derived[c]) if c in derived else sig(r.get(c)) for c in ENV_COLS],
                 })
-        env_out = Path(a.out).with_name("env.json")
+        env_out = Path(a.out).with_name(f"env{sfx}.json")
         env_out.write_text(json.dumps({"cols": ENV_COLS, "recs": env}, separators=(",", ":")).replace("NaN", "null"))
         print(f"HRRR environments: {len(env)} meso-hours -> {env_out} ({env_out.stat().st_size/1e6:.1f} MB)")
 
@@ -289,7 +318,7 @@ def main() -> None:
             for p in nws_products.associate(prods, ms):
                 recs.append({"k": p["k"], "wfo": p["wfo"], "n": p["n"], "iss": p["iss"], "exp": p["exp"], "tags": p["tags"],
                              "url": p["url"], "poly": p["poly"], "m": p["m"]})
-        wout = Path(a.out).with_name("warnings.json")
+        wout = Path(a.out).with_name(f"warnings{sfx}.json")
         wout.write_text(json.dumps({"recs": recs}, separators=(",", ":")))
         kinds = pd.Series([r["k"] for r in recs]).value_counts().to_dict() if recs else {}
         print(f"NWS products tied to tracks: {len(recs)} {kinds} -> {wout} ({wout.stat().st_size/1e6:.2f} MB)")
@@ -371,6 +400,8 @@ def main() -> None:
         "cases": cases, "supercells": supercells, "mesos": mesos, "tornadoes": tornadoes,
         "ncei_missing": missing, "problems": problems,
     }
+    if days_meta is not None:
+        out["auto"] = {"model": "MesoNet v2, traced back to 35 dBZ", "outlook": "SPC 1300Z Day 1, Marginal or greater + 100 km"}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, separators=(",", ":")))
     for p in problems:

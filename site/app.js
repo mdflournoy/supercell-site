@@ -27,11 +27,21 @@
   const nceiLink = (id) => `https://www.ncdc.noaa.gov/stormevents/eventdetails.jsp?id=${id}`;
 
   // ---------------------------------------------------------------- data
+  // ?auto = the automated-track days (MesoNet v2, traced back to 35 dBZ; built separately at 12Z): every file
+  // the page loads gets the "-auto" suffix, so nothing from those days touches the hand-tracked statistics
+  const AUTO = new URLSearchParams(location.search).has("auto");
+  const SFX = AUTO ? "-auto" : "";
+  document.body.classList.toggle("auto-mode", AUTO);
+  if ($("autoBtn")) {
+    $("autoBtn").setAttribute("aria-pressed", AUTO);
+    $("autoBtn").title = AUTO ? "Back to the hand-tracked days" : "Show only the automated-track days (MesoNet v2)";
+    $("autoBtn").addEventListener("click", () => { location.href = location.pathname + (AUTO ? "" : "?auto"); });
+  }
   let D;
   try {
-    D = await fetch("data.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    D = await fetch(`data${SFX}.json`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   } catch (e) {
-    $("updated").textContent = "Couldn't load data.json — has the nightly build run yet?";
+    $("updated").textContent = AUTO ? "No automated-track days yet — the 12Z update hasn't produced any." : "Couldn't load data.json — has the nightly build run yet?";
     return;
   }
   const S = D.supercells, M = D.mesos, T = D.tornadoes, C = D.cases;
@@ -60,14 +70,19 @@
   });
   const uniq = (ids) => [...new Set(ids)];
 
-  const tMin = Math.min(...S.map((s) => s.t0)), tMax = Math.max(...S.map((s) => s.t1));
+  // a day with no tracks (automated days only) spans 12Z to 12Z
+  const caseSpan = (c) => { const d0 = Date.parse(`${c.date}T12:00:00Z`) / 1000; return [d0, d0 + 86400]; };
+  const emptyDays = C.filter((c) => !c.sc.length);
+  const tMin = Math.min(...S.map((s) => s.t0), ...emptyDays.map((c) => caseSpan(c)[0]));
+  const tMax = Math.max(...S.map((s) => s.t1), ...emptyDays.map((c) => caseSpan(c)[1]));
   const H = 3600, lo = Math.floor(tMin / H) * H, hi = Math.ceil(tMax / H) * H;
   let win = [lo, hi];
   let dayOnly = null; // case index while a single day is picked: only that day's storms are shown
 
   // header + notices
   const gen = new Date(D.generated);
-  $("updated").textContent = `${C.length} day${C.length === 1 ? "" : "s"} · updated ${gen.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`;
+  $("updated").textContent = (AUTO ? "Automated tracks (MesoNet v2, traced back to 35 dBZ; no tornado information) · " : "")
+    + `${C.length} day${C.length === 1 ? "" : "s"} · updated ${gen.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`;
   $("foot").textContent = `Built from ${C.length} MesoTrack file${C.length === 1 ? "" : "s"}` + (D.problems.length ? ` · ${D.problems.length} parse warning(s), see console` : "");
   if (D.problems.length) console.warn("Data build warnings:\n" + D.problems.join("\n"));
   if (D.ncei_missing) {
@@ -241,6 +256,15 @@
     });
   }
 
+  // automated tracks: why a meso's start/end is likely cut off
+  function edgeNote(m) {
+    if (!m.edge) return "";
+    const why = (w) => w.split("+").map((x) => (x === "area" ? "edge of the analyzed area" : "start/end of the 12Z–12Z window")).join(" and ");
+    const parts = [];
+    if (m.edge[0]) parts.push(`starts at the ${why(m.edge[0])}`);
+    if (m.edge[1]) parts.push(`ends at the ${why(m.edge[1])}`);
+    return `<br><span style="color:var(--edge)">⚠ ${parts.join("; ")} — likely cut off</span>`;
+  }
   function drawMap(sel) {
     layer.clearLayers(); scLines = {}; scTors = {}; envDots = [];
     const [a, b] = win, clip = true;
@@ -262,9 +286,14 @@
       if (azPts && clip) azPts = azPts.filter((p) => p[0] >= a && p[0] <= b);
       const azOn = !!(azPts && azPts.length > 1);
       const w = azOn ? 7 : (m.tornadic ? 3 : 2.25), o = azOn ? 1 : (m.tornadic ? 0.95 : 0.8);
+      if (m.edge && latlngs.length > 1) {
+        // automated track whose start and/or end is at the edge of the analysed area or time: red outline
+        // (not the tornadic color) -- that end is likely cut off
+        L.polyline(latlngs, { renderer, color: css("--edge"), weight: w + 7, opacity: 0.55, lineCap: "round", lineJoin: "round", interactive: false }).addTo(layer);
+      }
       const line = (latlngs.length > 1 ? L.polyline(latlngs, { renderer, color: m.tornadic ? torC : nonC, weight: w, opacity: o, lineCap: "round", lineJoin: "round", _w: w, _o: o })
         : L.circleMarker(latlngs[0], { renderer, radius: 3, color: m.tornadic ? torC : nonC, weight: 2, _w: 2, _o: 1 }));
-      line.bindTooltip(`<b>${S[m.sc].date} · ${m.label}</b><br>${fmtHM(m.t0)}–${fmtHM(m.t1)} · ${dur(m.life)}${m.tornadic ? ` · ${m.tor.length} tornado${m.tor.length > 1 ? "es" : ""}` : ""}`, { className: "mt-tip", sticky: true, direction: "top", offset: [0, -8] });
+      line.bindTooltip(`<b>${S[m.sc].date} · ${m.label}</b><br>${fmtHM(m.t0)}–${fmtHM(m.t1)} · ${dur(m.life)}${m.tornadic ? ` · ${m.tor.length} tornado${m.tor.length > 1 ? "es" : ""}` : ""}${edgeNote(m)}`, { className: "mt-tip", sticky: true, direction: "top", offset: [0, -8] });
       line.bindPopup(() => mesoPopup(m), { maxWidth: 420 });
       line.on("mouseover", () => highlight(m.sc, true)).on("mouseout", () => highlight(m.sc, false));
       line.addTo(layer);
@@ -348,7 +377,7 @@
   let ENV_COLS = [];
   async function loadEnv() {
     if (ENV) return ENV;
-    envLoading ||= fetch("env.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    envLoading ||= fetch(`env${SFX}.json`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then((d) => { ENV_COLS = d.cols || []; ENV = d.recs || d; return ENV; }).catch((err) => { console.warn("env.json:", err); ENV = []; return ENV; });
     return envLoading;
   }
@@ -396,7 +425,7 @@
   let WARN = null, warnLoading = null;
   async function loadWarn() {
     if (WARN) return WARN;
-    warnLoading ||= fetch("warnings.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    warnLoading ||= fetch(`warnings${SFX}.json`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then((d) => { WARN = d.recs || []; return WARN; }).catch((err) => { console.warn("warnings.json:", err); WARN = []; return WARN; });
     return warnLoading;
   }
@@ -458,7 +487,7 @@
   map.createPane("radar").style.zIndex = 340; // above the basemap, below place labels and tracks
   map.getPane("radar").style.pointerEvents = "none";
   map.getPane("radar").classList.add("leaflet-radar-pane");
-  const RADAR = { pick: null, day: null, idx: null, imgs: [], overlay: null, base: "radar/", fillK: -1 };
+  const RADAR = { pick: null, day: null, idx: null, imgs: [], overlay: null, base: `radar${SFX}/`, fillK: -1 };
   // dashed firebrick outline where the closest radar had no data and a farther one filled in
   const radarFill = L.layerGroup().addTo(map);
   const radarInfo = L.control({ position: "bottomright" });
@@ -1300,6 +1329,8 @@
   function render({ fit = false } = {}) {
     const sel = select();
     drawMap(sel);
+    const empty = dayOnly != null && !C[dayOnly].sc.length;
+    $("dayEmpty").hidden = !empty;
     drawRadar();
     if (!$("panelEnv").hidden) renderEnvStats(sel);
     if (fit) fitToSelection(sel);
@@ -1437,7 +1468,8 @@
     const tors = uniq(scs.flatMap((s) => s.tors)).map((ti) => T[ti]);
     const efs = tors.filter((t) => t.ncei).map((t) => efNum(t.ef));
     return { ci, date: c.date, sc: scs.length, tsc: scs.filter((s) => s.tornadic).length, m: scs.reduce((n, s) => n + s.mesos.length, 0),
-      tor: tors.length, maxef: efs.length ? Math.max(...efs) : -2, t0: Math.min(...scs.map((s) => s.t0)), t1: Math.max(...scs.map((s) => s.t1)) };
+      tor: tors.length, maxef: efs.length ? Math.max(...efs) : -2,
+      t0: scs.length ? Math.min(...scs.map((s) => s.t0)) : caseSpan(c)[0], t1: scs.length ? Math.max(...scs.map((s) => s.t1)) : caseSpan(c)[1] };
   });
   let sortKey = "date", sortDir = -1;
   function renderDays() {
@@ -1498,7 +1530,7 @@
   $("allBtn").addEventListener("click", () => { setPickDay(null); $("daySelect").value = ""; $("yearSelect").value = ""; setRange(lo, hi); setWindow(lo, hi, { fit: true }); });
 
   dayStats.slice().sort((x, y) => (x.date < y.date ? 1 : -1)).forEach((d) => {
-    $("daySelect").insertAdjacentHTML("beforeend", `<option value="${d.ci}">${d.date} — ${d.sc} supercells, ${d.tor} tornadoes</option>`);
+    $("daySelect").insertAdjacentHTML("beforeend", `<option value="${d.ci}">${d.date} — ${AUTO ? (d.sc ? `${d.sc} supercells` : "none found") : `${d.sc} supercells, ${d.tor} tornadoes`}</option>`);
   });
   $("daySelect").addEventListener("change", (e) => {
     if (e.target.value === "") return;
