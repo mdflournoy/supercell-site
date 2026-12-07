@@ -76,12 +76,14 @@
           <label title="HRRR inflow slices (40 km, 90°) at each top of the hour; hover one for its sounding"><input type="checkbox" id="showEnv"> Environments</label>
           <label id="radarLbl" class="is-off" title="Pick a single day to show radar"><input type="checkbox" id="showRadar" disabled> Radar</label>
           <label title="NWS warnings and special weather statements issued for the tracked storms (polygons as issued)"><input type="checkbox" id="showWarn"> Warnings</label>
-          <span class="nws-sub" id="nwsSub" hidden>
-            <label title="Special weather statements (SPS)"><input type="checkbox" id="warnSps"> Statements</label>
-            <label title="Severe thunderstorm warnings"><input type="checkbox" id="warnSvr" checked> Severe</label>
-            <label title="Tornado warnings"><input type="checkbox" id="warnTor" checked> Tornado</label>
-          </span>
           <button id="fitBtn" style="padding:4px 10px">Zoom to tracks</button>
+        </div>
+        <!-- Warnings options: their own row under the toggles, so nothing above moves when Warnings is turned on -->
+        <div class="nws-sub" id="nwsSub" hidden>
+          <span class="nws-sub-title">Warnings:</span>
+          <label title="Special weather statements (SPS)"><input type="checkbox" id="warnSps"> Statements</label>
+          <label title="Severe thunderstorm warnings"><input type="checkbox" id="warnSvr" checked> Severe</label>
+          <label title="Tornado warnings"><input type="checkbox" id="warnTor" checked> Tornado</label>
         </div>
       </div>
       <div id="map"><div class="day-empty" id="dayEmpty" hidden>No automated mid-level mesocyclones found today.</div></div>
