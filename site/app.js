@@ -1342,7 +1342,7 @@
         const rq1 = quant(rs, 0.25), rq3 = quant(rs, 0.75), rmed = quant(rs, 0.5), rx = cx + 9;
         gr.refStats = { n: rs.length, med: rmed, q1: rq1, q3: rq3 };
         g += `<line x1="${rx}" x2="${rx}" y1="${Y(rq1)}" y2="${Y(rq3)}" stroke="${ink}" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="3 2.5" pointer-events="none"/>`
-          + `<line x1="${rx - 6}" x2="${rx + 6}" y1="${Y(rmed)}" y2="${Y(rmed)}" stroke="${ink}" stroke-opacity="0.7" stroke-width="1.6" pointer-events="none"/>`;
+          + `<line x1="${rx - 7}" x2="${rx + 7}" y1="${Y(rmed)}" y2="${Y(rmed)}" stroke="${ink}" stroke-opacity="0.7" stroke-width="1.6" stroke-dasharray="3 2.5" pointer-events="none"/>`;
       }
       if (!sorted.length) return;
       let shape = "", wAt = () => 0;
