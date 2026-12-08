@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       events:
-        description: "auto (new/changed days) or event files (YYYYMMDD), comma-separated"
+        description: "auto (new/changed days, both sets) or days to rebuild, comma-separated: YYYYMMDD (hand-made) or auto:YYYYMMDD (automated)"
         default: "auto"
 
 permissions:
@@ -41,24 +41,35 @@ jobs:
       - run: pip install numpy pandas requests
       - id: p
         run: |
-          python scripts/radar_frames.py --plan --tracks tracks --manifest radar-cache/manifest.json > plan.json
-          req="${{ inputs.events }}"
-          python3 - "$req" <<'EOF'
-          import json, os, sys
+          python3 - "${{ inputs.events }}" <<'EOF'
+          # two sets: hand-made tracks (tracks/, radar_<day>.tar) and automated tracks (tracks-auto/, radarauto_<day>.tar)
+          import json, os, subprocess, sys
           from pathlib import Path
           sys.path.insert(0, "scripts")
+          import radar_frames
+          SETS = {"hand": ("tracks", "radar-cache/manifest.json"), "auto": ("tracks-auto", "radar-cache/manifest-auto.json")}
           req = (sys.argv[1] or "auto").strip()
-          plan = json.load(open("plan.json"))
-          if req and req != "auto":
-              import radar_frames
-              plan["build"] = [{"event": e, "fp": radar_frames.fingerprint(Path("tracks") / f"{e}.csv")}
-                               for e in (x.strip() for x in req.split(",")) if e and (Path("tracks") / f"{e}.csv").exists()]
-              plan["drop"] = []
+          build, drop = [], []
+          if req == "auto":
+              for st, (tdir, man) in SETS.items():
+                  if not Path(tdir).is_dir():
+                      continue
+                  out = subprocess.run([sys.executable, "scripts/radar_frames.py", "--plan", "--tracks", tdir, "--manifest", man],
+                                       capture_output=True, text=True, check=True).stdout
+                  pl = json.loads(out.strip().splitlines()[-1])
+                  build += [{"set": st, **b} for b in pl["build"]]
+                  drop += [{"set": st, "event": e} for e in pl["drop"]]
+          else:   # "20230331, auto:20261205" -> hand-made day 20230331, automated day 20261205
+              for x in (v.strip() for v in req.split(",")):
+                  st, ev = x.split(":", 1) if ":" in x else ("hand", x)
+                  f = Path(SETS[st][0]) / f"{ev}.csv"
+                  if ev and f.exists():
+                      build.append({"set": st, "event": ev, "fp": radar_frames.fingerprint(f)})
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"build={json.dumps(plan['build'])}\n")
-              f.write(f"drop={json.dumps(plan['drop'])}\n")
-              f.write(f"any={'true' if plan['build'] or plan['drop'] else 'false'}\n")
-          print("build:", [b["event"] for b in plan["build"]], "drop:", plan["drop"])
+              f.write(f"build={json.dumps(build)}\n")
+              f.write(f"drop={json.dumps(drop)}\n")
+              f.write(f"any={'true' if build or drop else 'false'}\n")
+          print("build:", [(b["set"], b["event"]) for b in build], "drop:", drop)
           EOF
 
   frames:
@@ -78,19 +89,20 @@ jobs:
           python-version: "3.12"
       - run: pip install numpy pandas requests pillow arm_pyart shapely
       - name: Build frames
-        run: python scripts/radar_frames.py --event ${{ matrix.job.event }} --tracks tracks --out radar --workers 4
+        run: python scripts/radar_frames.py --event ${{ matrix.job.event }} --tracks ${{ matrix.job.set == 'auto' && 'tracks-auto' || 'tracks' }} --out radar --workers 4
       - name: Store in the radar-frames release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tar -cf radar_${{ matrix.job.event }}.tar -C radar ${{ matrix.job.event }}
-          ls -la radar_${{ matrix.job.event }}.tar
+          T=${{ matrix.job.set == 'auto' && 'radarauto_' || 'radar_' }}${{ matrix.job.event }}.tar
+          tar -cf $T -C radar ${{ matrix.job.event }}
+          ls -la $T
           gh release view radar-frames -R ${{ github.repository }} >/dev/null 2>&1 || gh release create radar-frames -R ${{ github.repository }} --prerelease --title "Radar frames" --notes "Lowest-tilt reflectivity loops per event (scripts/radar_frames.py); unpacked into the site at build time"
-          gh release upload radar-frames -R ${{ github.repository }} radar_${{ matrix.job.event }}.tar --clobber
-          mkdir -p done && echo '{"event": "${{ matrix.job.event }}", "fp": "${{ matrix.job.fp }}"}' > done/${{ matrix.job.event }}.json
+          gh release upload radar-frames -R ${{ github.repository }} $T --clobber
+          mkdir -p done && echo '{"set": "${{ matrix.job.set }}", "event": "${{ matrix.job.event }}", "fp": "${{ matrix.job.fp }}"}' > done/${{ matrix.job.set }}-${{ matrix.job.event }}.json
       - uses: actions/upload-artifact@v4
         with:
-          name: done-${{ matrix.job.event }}
+          name: done-${{ matrix.job.set }}-${{ matrix.job.event }}
           path: done/
           retention-days: 3
 
@@ -110,8 +122,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for e in $(echo '${{ needs.plan.outputs.drop }}' | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)))'); do
-            gh release delete-asset radar-frames radar_$e.tar -R ${{ github.repository }} -y || true
+          for t in $(echo '${{ needs.plan.outputs.drop }}' | python3 -c 'import json,sys; print(" ".join(("radarauto_" if d["set"] == "auto" else "radar_") + d["event"] + ".tar" for d in json.load(sys.stdin)))'); do
+            gh release delete-asset radar-frames $t -R ${{ github.repository }} -y || true
           done
       - name: Update radar-cache/manifest.json
         run: |
@@ -122,16 +134,18 @@ jobs:
             python3 - '${{ needs.plan.outputs.drop }}' <<'EOF'
           import glob, json, sys
           from pathlib import Path
-          p = Path("radar-cache/manifest.json"); p.parent.mkdir(exist_ok=True)
-          m = json.loads(p.read_text()) if p.exists() else {}
-          for e in json.loads(sys.argv[1]):
-              m.pop(e, None)
+          MAN = {"hand": Path("radar-cache/manifest.json"), "auto": Path("radar-cache/manifest-auto.json")}
+          ms = {k: (json.loads(p.read_text()) if p.exists() else {}) for k, p in MAN.items()}
+          for d in json.loads(sys.argv[1]):
+              ms[d["set"]].pop(d["event"], None)
           for f in glob.glob("done/*.json"):
-              d = json.load(open(f)); m[d["event"]] = d["fp"]
-          p.write_text(json.dumps(dict(sorted(m.items())), indent=1) + "\n")
-          print(len(m), "days with radar loops")
+              d = json.load(open(f)); ms[d.get("set", "hand")][d["event"]] = d["fp"]
+          for k, p in MAN.items():
+              if ms[k] or p.exists():
+                  p.parent.mkdir(exist_ok=True); p.write_text(json.dumps(dict(sorted(ms[k].items())), indent=1) + "\n")
+          print({k: len(v) for k, v in ms.items()}, "days with radar loops")
           EOF
-            git add radar-cache/manifest.json
+            git add radar-cache/
             git diff --cached --quiet && { echo "manifest unchanged"; exit 0; }
             git commit -qm "Radar loops: update manifest" && git push -q origin HEAD:main && exit 0
             sleep 10

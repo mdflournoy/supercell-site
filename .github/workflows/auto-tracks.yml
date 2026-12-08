@@ -17,11 +17,15 @@ on:
       day:
         description: "Day to (re)process, YYYYMMDD (blank = yesterday + catch-up)"
         default: ""
+      reuse_run:
+        description: "Publish the tracks of an earlier run (its run id) instead of running the model again"
+        default: ""
 
 permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write
 
 concurrency:
   group: auto-tracks
@@ -44,11 +48,12 @@ jobs:
       - run: pip install requests shapely pyproj pyshp
       - id: p
         run: |
-          python3 - "${{ inputs.day }}" <<'EOF'
+          python3 - "${{ inputs.day }}" "${{ inputs.reuse_run }}" <<'EOF'
           import json, os, subprocess, sys
           from datetime import datetime, timedelta, timezone
           from pathlib import Path
           req = (sys.argv[1] or "").strip()
+          reuse = (sys.argv[2] or "").strip()
           done = json.loads(Path("auto/days.json").read_text()) if Path("auto/days.json").exists() else {}
           if req:
               days = [req]
@@ -65,6 +70,8 @@ jobs:
                   ok_days.append(d)
               for j in json.loads(Path(f"auto-work/{d}/jobs.json").read_text()) if Path(f"auto-work/{d}/jobs.json").exists() else []:
                   runs.append({"day": d, **j})
+          if reuse:
+              runs = []   # the tracks come from the earlier run's artifacts
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"runs={json.dumps(runs)}\n")
               f.write(f"days={json.dumps(ok_days)}\n")
@@ -130,6 +137,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: "pred-*", path: pred-art }
         continue-on-error: true
+      - name: Tracks of an earlier run
+        if: ${{ inputs.reuse_run != '' }}
+        uses: actions/download-artifact@v4
+        with: { pattern: "pred-*", path: pred-art, run-id: "${{ inputs.reuse_run }}", github-token: "${{ github.token }}" }
       - name: Record the days (tracks-auto/, auto/days.json)
         run: |
           for D in $(echo '${{ needs.plan.outputs.days }}' | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)))'); do
@@ -148,28 +159,6 @@ jobs:
       - name: NWS products (nws-cache-auto/)
         continue-on-error: true
         run: python scripts/nws_products.py --tracks tracks-auto --cache nws-cache-auto --max-minutes 30
-      - name: Radar loops (radarauto_<day>.tar in the radar-frames release)
-        continue-on-error: true
-        run: |
-          python scripts/radar_frames.py --plan --tracks tracks-auto --manifest radar-cache/manifest-auto.json > rplan.json
-          cat rplan.json
-          python3 - <<'EOF'
-          import json, subprocess, sys
-          from pathlib import Path
-          plan = json.load(open("rplan.json"))
-          man_p = Path("radar-cache/manifest-auto.json"); man = json.loads(man_p.read_text()) if man_p.exists() else {}
-          for b in plan["build"]:
-              ev = b["event"]
-              r = subprocess.run([sys.executable, "scripts/radar_frames.py", "--event", ev, "--tracks", "tracks-auto", "--out", "radar-auto", "--workers", "4"])
-              if r.returncode: continue
-              subprocess.run(["tar", "-cf", f"radarauto_{ev}.tar", "-C", "radar-auto", ev], check=True)
-              if subprocess.run(["gh", "release", "upload", "radar-frames", f"radarauto_{ev}.tar", "--clobber"]).returncode == 0:
-                  man[ev] = b["fp"]
-          for ev in plan["drop"]:
-              subprocess.run(["gh", "release", "delete-asset", "radar-frames", f"radarauto_{ev}.tar", "-y"])
-              man.pop(ev, None)
-          man_p.parent.mkdir(exist_ok=True); man_p.write_text(json.dumps(dict(sorted(man.items())), indent=1) + "\n")
-          EOF
       - name: Save to the repo
         run: |
           git config user.name "github-actions[bot]"
@@ -188,6 +177,9 @@ jobs:
           base=$(gh api repos/${{ github.repository }}/pages --jq .html_url)
           for f in data.json env.json warnings.json; do curl -fsSL "${base%/}/$f" -o site/$f; done
           python3 -c "import json; [json.load(open(f'site/{f}')) for f in ('data.json','env.json','warnings.json')]"
+      - name: Radar loops for new automated days (radar-frames.yml builds them, then republishes the site)
+        continue-on-error: true
+        run: gh workflow run radar-frames.yml -R ${{ github.repository }} --ref main -f events=auto
       - name: Radar loops -> site/radar/, site/radar-auto/
         continue-on-error: true
         run: |

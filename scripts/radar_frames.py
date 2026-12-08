@@ -24,6 +24,7 @@ import math
 import sys
 import tempfile
 import time
+import multiprocessing as _mp
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -138,10 +139,11 @@ def plan(mesos: list[np.ndarray], sites: pd.DataFrame):
             mask |= km(pla, plo, la, lo) <= CROP_KM
         la_m, lo_m = la[mask], lo[mask]
         d = km(la_m[:, None], lo_m[:, None], st.lat.to_numpy()[None], st.lon.to_numpy()[None])
-        near_site = np.argsort(d, axis=1)[:, :N_RANK]             # closest, 2nd, 3rd closest radar
+        near_site = np.argsort(d, axis=1)[:, :N_RANK].astype(np.int16)   # closest, 2nd, 3rd closest radar
+        del d
         frames.append({"i": i, "t": float(t), "c0": c0, "c1": c1, "r0": r0, "r1": r1,
-                       "shape": mask.shape, "site": near_site, "lat": la_m, "lon": lo_m,
-                       "flat_rows": np.nonzero(mask)})
+                       "shape": mask.shape, "site": near_site, "lat": la_m.astype(np.float32), "lon": lo_m.astype(np.float32),
+                       "flat_rows": tuple(a.astype(np.int32) for a in np.nonzero(mask))})
     return ts, frames, st, dx
 
 
@@ -346,7 +348,7 @@ def main() -> None:
         n_pass += 1
         if n_pass > 1:
             print(f" pass {n_pass} (fallback to the next closest radar): {sum(len(v) for v in jobs.values())} radar-frames", flush=True)
-        with ProcessPoolExecutor(a.workers, initializer=_init) as ex:
+        with ProcessPoolExecutor(a.workers, initializer=_init, mp_context=_mp.get_context("forkserver")) as ex:
             args = [(st.site[si], st.lat[si], st.lon[si], [n[:4] for n in need]) for si, need in jobs.items()]
             for (si, need), (site, out, log) in zip(jobs.items(), ex.map(radar_job, args)):
                 print(" ", log, flush=True)
