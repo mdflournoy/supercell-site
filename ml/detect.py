@@ -74,17 +74,17 @@ def main() -> None:
         day.labels.to_csv(out / f"{day.file}_labels.csv.gz", index=False)
         print(f"merged {len(parts)} parts: {len(det)} detections, {det.frame.nunique()} frames with detections")
         return
-    lo, hi = 0, len(day)
+    f0, f1 = 0, len(day)
     if a.part:
         i, n = (int(v) for v in a.part.split("/"))
-        lo, hi = len(day) * i // n, len(day) * (i + 1) // n
+        f0, f1 = len(day) * i // n, len(day) * (i + 1) // n
     beam, se = static_fields()
     model = MesoNet()
     model.load_state_dict(torch.load(a.model, map_location="cpu"))
     model.eval()
     rows = []
     t0 = time.time()
-    for fi in range(lo, hi):
+    for fi in range(f0, f1):
         az, ref = stack_raw(day, fi)
         prob = predict_full(model, to_input(az, ref, beam))
         name, t = day.frames.name.iloc[fi], int(day.frames.t.iloc[fi])
@@ -93,12 +93,12 @@ def main() -> None:
             for (r, c, s), y, x in zip(pk, la, lo):
                 rows.append((name, t, method, int(r), int(c), round(float(y), 4), round(float(x), 4), round(float(s), 4),
                              bool(se[int(r), int(c)])))
-        if (fi - lo) % 20 == 0:
-            print(f"{day.file}: frame {fi + 1}/{len(day)} ({(time.time() - t0) / (fi - lo + 1):.1f} s/frame)", flush=True)
+        if (fi - f0) % 20 == 0:
+            print(f"{day.file}: frame {fi + 1}/{len(day)} ({(time.time() - t0) / (fi - f0 + 1):.1f} s/frame)", flush=True)
     det = pd.DataFrame(rows, columns=cols)
     if a.part:
         add_columns(det, day).to_csv(out / f"{day.file}_part{i:02d}.csv.gz", index=False)
-        print(f"part {a.part}: frames {lo}-{hi - 1}, {len(det)} detections, {(time.time() - t0) / 60:.1f} min")
+        print(f"part {a.part}: frames {f0}-{f1 - 1}, {len(det)} detections, {(time.time() - t0) / 60:.1f} min")
         return
     add_columns(det, day).to_csv(out / f"{day.file}_detections.csv.gz", index=False)  # + dbz5, dbz10
     day.frames[["name", "t"]].to_csv(out / f"{day.file}_frames.csv", index=False)
