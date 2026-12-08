@@ -86,6 +86,45 @@
 
   // header + notices
   const gen = new Date(D.generated);
+  // AI part: live note on the morning's 12Z automated run, from auto-status.json on the "status" branch
+  // (written by each stage of .github/workflows/auto-tracks.yml); checked every minute while a run is going
+  if (AUTO) {
+    const STATUS_URL = "https://raw.githubusercontent.com/mdflournoy/supercell-site/status/auto-status.json";
+    const STAGE = { model: "running the model", publishing: "computing environments and warnings", deploying: "publishing", radar: "building the radar loop" };
+    const have = new Set(C.map((c) => c.file.slice(0, 8)));
+    const local = (iso) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const ago = (iso) => { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
+    let timer = null;
+    const poll = async () => {
+      let st;
+      try {
+        const r = await fetch(`${STATUS_URL}?t=${Math.floor(Date.now() / 60000)}`, { cache: "no-store" });
+        if (!r.ok) throw new Error(r.status);
+        st = await r.json();
+      } catch (_) { return; }
+      const day = new Date(`${st.day.slice(0, 4)}-${st.day.slice(4, 6)}-${st.day.slice(6, 8)}T12:00:00Z`)
+        .toLocaleDateString([], { month: "short", day: "numeric", timeZone: "UTC" });
+      const areas = Object.values(st.areas || {}), nDone = areas.filter((v) => v === "done").length;
+      let dot = "run", text;
+      if (st.stage === "done") {
+        dot = "ok";
+        text = `${day} run done${st.result ? `: ${st.result}` : ""} · published ${local(st.published || st.updated)}`
+          + (have.has(st.day) ? "" : ` · <a href="" onclick="location.reload(true);return false">refresh to see it</a>`);
+      } else if (st.stage === "failed") {
+        dot = "bad";
+        text = `${day} run failed · ${st.message || ""} <span class="dim">(${ago(st.updated)})</span>`;
+      } else {
+        const step = STAGE[st.stage] || st.stage;
+        const prog = st.stage === "model" && areas.length ? ` (area${areas.length > 1 ? "s" : ""}: ${nDone} of ${areas.length} done)` : "";
+        text = `${day} run in progress: ${step}${prog} · started ${local(st.started)} <span class="dim">· updated ${ago(st.updated)}</span>`;
+      }
+      $("runNote").innerHTML = `<span class="dot ${dot}"></span><span>${text}${st.run_url ? ` · <a href="${st.run_url}" target="_blank" rel="noopener">details</a>` : ""}</span>`;
+      $("runNote").hidden = false;
+      clearTimeout(timer);
+      if (st.stage !== "done" && st.stage !== "failed") timer = setTimeout(poll, 60000);
+    };
+    poll();
+  }
   $("updated").textContent = (AUTO ? "Automated tracks (MesoNet v2, traced back to 35 dBZ; no tornado information) · " : "")
     + `${C.length} day${C.length === 1 ? "" : "s"} · updated ${gen.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`;
   $("foot").textContent = `Built from ${C.length} MesoTrack file${C.length === 1 ? "" : "s"}` + (D.problems.length ? ` · ${D.problems.length} parse warning(s), see console` : "");

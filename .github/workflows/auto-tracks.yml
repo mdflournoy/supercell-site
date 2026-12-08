@@ -11,7 +11,11 @@ name: Automated tracks (12Z)
 # day (YYYYMMDD) processes that day again.
 on:
   schedule:
+    # 12:20 UTC, with backups at 13:20 and 14:20 (GitHub can delay or drop scheduled runs); a backup that finds
+    # the day already done does nothing
     - cron: "20 12 * * *"
+    - cron: "20 13 * * *"
+    - cron: "20 14 * * *"
   workflow_dispatch:
     inputs:
       day:
@@ -38,6 +42,8 @@ env:
 jobs:
   plan:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     outputs:
       runs: ${{ steps.p.outputs.runs }}
       days: ${{ steps.p.outputs.days }}
@@ -76,6 +82,20 @@ jobs:
               f.write(f"runs={json.dumps(runs)}\n")
               f.write(f"days={json.dumps(ok_days)}\n")
           print("days:", ok_days, "runs:", runs)
+          # live status note (AI part of the site): the most recent day of this run
+          if ok_days:
+              d = ok_days[-1]
+              mine = [r for r in runs if r["day"] == d]
+              info = json.loads(Path(f"auto-work/{d}/outlook.json").read_text())
+              if mine:
+                  msg = (f"Running MesoNet v2 on {len(mine)} area{'s' if len(mine) > 1 else ''} of the 1300Z outlook "
+                         f"(highest risk {info.get('max_cat')}, {sum(r['mpix'] for r in mine):.0f} M grid points)")
+                  args = ["--stage", "model", "--message", msg] + sum((["--area", f"{r['job']}=queued"] for r in mine), [])
+              elif reuse:
+                  args = ["--stage", "publishing", "--message", "Publishing the tracks of an earlier run"]
+              else:
+                  args = ["--stage", "publishing", "--message", "No Marginal-or-greater risk in the 1300Z outlook; recording the day"]
+              subprocess.run([sys.executable, "ml/auto_status.py", "--day", d, "--new"] + args)
           EOF
       - uses: actions/upload-artifact@v4
         with:
@@ -103,6 +123,8 @@ jobs:
       - run: pip install numpy pandas requests pygrib matplotlib shapely pyproj pyshp && pip install torch --index-url https://download.pytorch.org/whl/cpu
       - uses: actions/download-artifact@v4
         with: { name: auto-work, path: auto-work }
+      - name: Status
+        run: python ml/auto_status.py --day ${{ matrix.run.day }} --area ${{ matrix.run.job }}=running
       - name: MRMS frames, detection, tracking (area ${{ matrix.run.job }})
         run: |
           D=${{ matrix.run.day }}
@@ -113,6 +135,9 @@ jobs:
           gh release download ml-model-v1 -R ${{ github.repository }} -p "mesonet.pt" -D model
           python ml/detect.py --tar $D.tar --model model/mesonet.pt --out det
           python ml/predict_day.py --day $D --det det --frames work-detect/$D --out pred/a${{ matrix.run.job }} --restrict
+      - name: Status
+        if: always()
+        run: python ml/auto_status.py --day ${{ matrix.run.day }} --area ${{ matrix.run.job }}=${{ job.status == 'success' && 'done' || 'failed' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -141,6 +166,11 @@ jobs:
         if: ${{ inputs.reuse_run != '' }}
         uses: actions/download-artifact@v4
         with: { pattern: "pred-*", path: pred-art, run-id: "${{ inputs.reuse_run }}", github-token: "${{ github.token }}" }
+      - name: Status
+        run: |
+          D=$(echo '${{ needs.plan.outputs.days }}' | python3 -c 'import json,sys; print(json.load(sys.stdin)[-1])')
+          echo "STATUS_DAY=$D" >> $GITHUB_ENV
+          python ml/auto_status.py --day $D --stage publishing --message "Model finished; computing HRRR environments and warnings, building the site files"
       - name: Record the days (tracks-auto/, auto/days.json)
         run: |
           for D in $(echo '${{ needs.plan.outputs.days }}' | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)))'); do
@@ -149,7 +179,11 @@ jobs:
             # a day whose area runs did not all finish is left for the next run (not recorded)
             want=$(python3 -c "import json; print(len(json.load(open('auto-work/$D/jobs.json'))))")
             have=$(ls pred/$D/a*/${D}_tracks.csv 2>/dev/null | wc -l)
-            if [ "$have" -lt "$want" ]; then echo "$D: $have of $want area runs finished; retrying next time"; continue; fi
+            if [ "$have" -lt "$want" ]; then
+              echo "$D: $have of $want area runs finished; retrying next time"
+              [ "$D" = "$STATUS_DAY" ] && python ml/auto_status.py --day $D --stage failed --message "Only $have of $want model runs finished; the day will be retried at the next scheduled time (13:20 or 14:20 UTC)" && echo "STATUS_FAILED=1" >> $GITHUB_ENV
+              continue
+            fi
             python ml/auto_merge.py --day $D --work auto-work/$D --pred pred/$D
           done
       - run: mkdir -p tracks-auto auto
@@ -194,12 +228,15 @@ jobs:
           du -sh site site/radar site/radar-auto
       - name: Cache-bust app.js / style.css
         run: sed -i "s/app\.js\"/app.js?v=${GITHUB_SHA::7}\"/; s/style\.css\"/style.css?v=${GITHUB_SHA::7}\"/; s/lgl\.js\"/lgl.js?v=${GITHUB_SHA::7}\"/" site/index.html site/flat.html
+      - name: Status
+        if: env.STATUS_FAILED != '1'
+        run: python ml/auto_status.py --day $STATUS_DAY --stage deploying --message "Publishing to the site" --result-from auto/days.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   deploy:
-    needs: publish
+    needs: [plan, publish]
     if: ${{ always() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     concurrency:
@@ -211,3 +248,22 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: ml }
+      - name: Status
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          D=$(echo '${{ needs.plan.outputs.days }}' | python3 -c 'import json,sys; print(json.load(sys.stdin)[-1])')
+          python ml/auto_status.py --day $D --only-if-same-day --stage done --message "Published; radar loop follows in about 20 minutes" --set "published=\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\""
+
+  status-failed:
+    needs: [plan, track, publish, deploy]
+    if: ${{ failure() && needs.plan.outputs.days != '[]' && needs.plan.outputs.days != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: ml }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          D=$(echo '${{ needs.plan.outputs.days }}' | python3 -c 'import json,sys; print(json.load(sys.stdin)[-1])')
+          python ml/auto_status.py --day $D --stage failed --message "The run failed; the day will be retried at the next scheduled time (13:20 or 14:20 UTC, or tomorrow)"

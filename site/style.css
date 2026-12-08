@@ -419,3 +419,15 @@ body.auto-mode table.days th:nth-child(6), body.auto-mode table.days td:nth-chil
   background: var(--surface); color: var(--ink); border: 1px solid var(--ring); border-radius: 10px; box-shadow: var(--shadow);
   padding: 12px 18px; font: 600 15px/1.4 system-ui, sans-serif; text-align: center; max-width: calc(100% - 40px); }
 .day-empty[hidden] { display: none; }
+
+/* AI part: live status of the morning's automated run (status branch, ml/auto_status.py) */
+.run-note { display: flex; flex-basis: 100%; align-items: center; gap: 7px; margin-top: -4px; font-size: 13px; color: var(--ink-2); }
+body.auto-mode .run-note[hidden] { display: none !important; }
+.run-note .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+.run-note .dot.run { background: #e0a100; animation: runpulse 1.6s ease-in-out infinite; }
+.run-note .dot.ok { background: #2f9e44; }
+.run-note .dot.bad { background: #e03131; }
+.run-note .dim { color: var(--muted); }
+.run-note a { color: var(--accent); }
+@keyframes runpulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+body.auto-mode .brand:has(.run-note:not([hidden])) { flex: 1 1 0; min-width: 0; }
