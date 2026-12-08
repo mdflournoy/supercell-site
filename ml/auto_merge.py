@@ -4,8 +4,9 @@
   tracks-auto/<day>.csv         all areas' tracks (ml/predict_day.py output), supercells relabelled A, B, ...
                                 by start time across areas; columns as tracks/ plus stage, AzShear, edge flags
   auto/days.json                {day: {status, max_cat, supercells, mesos, ...}} for every processed day;
-                                status "tracks", "no_mrgl" (no Marginal+ in the 1300Z outlook) or "no_supercells"
-  auto/areas/<day>.geojson      the analysed (buffered Marginal+) area
+                                status "tracks", "no_tstm" (no thunder area in the 1300Z outlook; "no_mrgl" before
+                                8 Dec 2026, when the area was Marginal+) or "no_supercells"
+  auto/areas/<day>.geojson      the analysed (buffered thunder) area
 
   python ml/auto_merge.py --day 20261205 --work auto-work --pred pred
 """

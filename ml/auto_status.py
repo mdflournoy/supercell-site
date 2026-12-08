@@ -79,6 +79,7 @@ def main() -> None:
             d = json.load(open(a.result_from)).get(a.day, {})
             cur["result"] = {"tracks": f"{d.get('supercells')} supercells, {d.get('mesos')} mesocyclones",
                              "no_mrgl": "no Marginal-or-greater risk in the outlook",
+                             "no_tstm": "no general-thunder area in the outlook",
                              "no_supercells": "no automated mid-level mesocyclones found"}.get(d.get("status"), d.get("status"))
         for kv in a.set:
             k, v = kv.split("=", 1)

@@ -7,6 +7,12 @@ Two methods, written to the same CSV (frame, t, method, row, col, lat, lon, scor
             within 5 km; score = AzShear value. The tracker tunes the AzShear threshold on 2022.
 
   python ml/detect.py --tar tars/20230331.tar --model model/mesonet.pt --out detections/
+
+Large areas are split in time across machines (automated tracks): --part i/n does every n-th block of
+frames i (0-based) and writes <day>_part<i>.csv.gz; --merge then joins the parts into the usual outputs.
+
+  python ml/detect.py --tar 20261207.tar --model model/mesonet.pt --out parts --part 2/6
+  python ml/detect.py --tar 20261207.tar --merge parts --out det
 """
 from __future__ import annotations
 
@@ -47,20 +53,38 @@ def baseline_peaks(az36: np.ndarray, ref_up: np.ndarray, min_az: float = 3.0, nm
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tar", required=True)
-    ap.add_argument("--model", required=True)
+    ap.add_argument("--model", default=None)
+    ap.add_argument("--part", default=None, help="i/n: only the i-th of n contiguous blocks of frames")
+    ap.add_argument("--merge", default=None, help="folder of --part outputs to join (no detection)")
     ap.add_argument("--out", default="detections")
     ap.add_argument("--min-score", type=float, default=0.05)
     ap.add_argument("--threads", type=int, default=4)
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
     day = Day(extract(Path(a.tar), Path("work-detect")))
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    cols = ["frame", "t", "method", "row", "col", "lat", "lon", "score", "in_se"]
+    if a.merge:
+        parts = sorted(Path(a.merge).rglob(f"{day.file}_part*.csv.gz"))
+        det = pd.concat([pd.read_csv(f) for f in parts], ignore_index=True) if parts else pd.DataFrame(columns=cols + ["dbz5", "dbz10"])
+        det = det.sort_values(["t", "method", "row", "col"], kind="stable").reset_index(drop=True)
+        det.to_csv(out / f"{day.file}_detections.csv.gz", index=False)
+        day.frames[["name", "t"]].to_csv(out / f"{day.file}_frames.csv", index=False)
+        day.labels.to_csv(out / f"{day.file}_labels.csv.gz", index=False)
+        print(f"merged {len(parts)} parts: {len(det)} detections, {det.frame.nunique()} frames with detections")
+        return
+    lo, hi = 0, len(day)
+    if a.part:
+        i, n = (int(v) for v in a.part.split("/"))
+        lo, hi = len(day) * i // n, len(day) * (i + 1) // n
     beam, se = static_fields()
     model = MesoNet()
     model.load_state_dict(torch.load(a.model, map_location="cpu"))
     model.eval()
     rows = []
     t0 = time.time()
-    for fi in range(len(day)):
+    for fi in range(lo, hi):
         az, ref = stack_raw(day, fi)
         prob = predict_full(model, to_input(az, ref, beam))
         name, t = day.frames.name.iloc[fi], int(day.frames.t.iloc[fi])
@@ -69,11 +93,13 @@ def main() -> None:
             for (r, c, s), y, x in zip(pk, la, lo):
                 rows.append((name, t, method, int(r), int(c), round(float(y), 4), round(float(x), 4), round(float(s), 4),
                              bool(se[int(r), int(c)])))
-        if fi % 20 == 0:
-            print(f"{day.file}: frame {fi + 1}/{len(day)} ({(time.time() - t0) / (fi + 1):.1f} s/frame)", flush=True)
-    out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
-    det = pd.DataFrame(rows, columns=["frame", "t", "method", "row", "col", "lat", "lon", "score", "in_se"])
+        if (fi - lo) % 20 == 0:
+            print(f"{day.file}: frame {fi + 1}/{len(day)} ({(time.time() - t0) / (fi - lo + 1):.1f} s/frame)", flush=True)
+    det = pd.DataFrame(rows, columns=cols)
+    if a.part:
+        add_columns(det, day).to_csv(out / f"{day.file}_part{i:02d}.csv.gz", index=False)
+        print(f"part {a.part}: frames {lo}-{hi - 1}, {len(det)} detections, {(time.time() - t0) / 60:.1f} min")
+        return
     add_columns(det, day).to_csv(out / f"{day.file}_detections.csv.gz", index=False)  # + dbz5, dbz10
     day.frames[["name", "t"]].to_csv(out / f"{day.file}_frames.csv", index=False)
     day.labels.to_csv(out / f"{day.file}_labels.csv.gz", index=False)

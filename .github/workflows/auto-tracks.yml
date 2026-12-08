@@ -2,7 +2,8 @@ name: Automated tracks (12Z)
 
 # The automated half of the site. Every day at 12Z it runs the tracking model (MesoNet v2, retuned
 # tracker, backward tracing to 35 dBZ; ml/results/v2c) on the convective day that just ended (12Z-12Z),
-# inside SPC's 1300Z Day 1 Marginal-or-greater area grown by 100 km (ml/auto_area.py). Then it does for
+# inside SPC's 1300Z Day 1 general-thunder area grown by 100 km (ml/auto_area.py; Marginal-or-greater before
+# 8 Dec 2026). Detection, the slow part, is split in time across several machines for large areas. Then it does for
 # those days what the midnight update does for the hand-made tracks -- HRRR environments, NWS products,
 # radar loops -- builds the separate site files (data-auto.json, env-auto.json, warnings-auto.json,
 # radar-auto/) and republishes the site. The hand-made data is taken unchanged from the live site.
@@ -24,6 +25,10 @@ on:
       reuse_run:
         description: "Publish the tracks of an earlier run (its run id) instead of running the model again"
         default: ""
+      dry_run:
+        description: "Test: run the model but publish nothing (no commits, no status note, no deploy)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -44,7 +49,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      DRY: ${{ inputs.dry_run }}
     outputs:
+      parts: ${{ steps.p.outputs.parts }}
       runs: ${{ steps.p.outputs.runs }}
       days: ${{ steps.p.outputs.days }}
     steps:
@@ -75,29 +82,33 @@ jobs:
               r = subprocess.run([sys.executable, "ml/auto_area.py", "--day", d, "--out", f"auto-work/{d}"], capture_output=True, text=True)
               print(r.stdout, r.stderr)
               info = json.loads(Path(f"auto-work/{d}/outlook.json").read_text()) if Path(f"auto-work/{d}/outlook.json").exists() else {}
-              if info.get("status") in ("ok", "no_mrgl"):
+              if info.get("status") in ("ok", "no_tstm", "no_mrgl"):
                   ok_days.append(d)
               for j in json.loads(Path(f"auto-work/{d}/jobs.json").read_text()) if Path(f"auto-work/{d}/jobs.json").exists() else []:
                   runs.append({"day": d, **j})
           if reuse:
               runs = []   # the tracks come from the earlier run's artifacts
+          parts = [{"day": r["day"], "job": r["job"], "box": r["box"], "part": i, "parts": r["parts"]}
+                   for r in runs for i in range(r["parts"])]
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"runs={json.dumps(runs)}\n")
+              f.write(f"parts={json.dumps(parts)}\n")
               f.write(f"days={json.dumps(ok_days)}\n")
-          print("days:", ok_days, "runs:", runs)
+          print("days:", ok_days, "runs:", runs, "detection machines:", len(parts))
           # live status note (AI part of the site): the most recent day of this run
-          if ok_days:
+          if ok_days and os.environ.get("DRY") != "true":
               d = ok_days[-1]
               mine = [r for r in runs if r["day"] == d]
               info = json.loads(Path(f"auto-work/{d}/outlook.json").read_text())
               if mine:
-                  msg = (f"Running MesoNet v2 on {len(mine)} area{'s' if len(mine) > 1 else ''} of the 1300Z outlook "
-                         f"(highest risk {info.get('max_cat')}, {sum(r['mpix'] for r in mine):.0f} M grid points)")
+                  msg = (f"Running MesoNet v2 on {len(mine)} area{'s' if len(mine) > 1 else ''} of the 1300Z thunder outlook "
+                         f"(highest risk {info.get('max_cat')}, {sum(r['mpix'] for r in mine):.0f} M grid points, "
+                         f"{sum(r['parts'] for r in mine)} detection machines)")
                   args = ["--stage", "model", "--message", msg] + sum((["--area", f"{r['job']}=queued"] for r in mine), [])
               elif reuse:
                   args = ["--stage", "publishing", "--message", "Publishing the tracks of an earlier run"]
               else:
-                  args = ["--stage", "publishing", "--message", "No Marginal-or-greater risk in the 1300Z outlook; recording the day"]
+                  args = ["--stage", "publishing", "--message", "No general-thunder area in the 1300Z outlook; recording the day"]
               subprocess.run([sys.executable, "ml/auto_status.py", "--day", d, "--new"] + args)
           EOF
       - uses: actions/upload-artifact@v4
@@ -106,18 +117,58 @@ jobs:
           path: auto-work/
           retention-days: 7
 
-  track:
+  # 1) MRMS frames for each area (download-bound, ~20-30 min), shared by the detection machines
+  frames:
     needs: plan
     if: needs.plan.outputs.runs != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 8
       matrix:
         run: ${{ fromJSON(needs.plan.outputs.runs) }}
     env:
       ML_BOX: ${{ matrix.run.box }}
+      GH_TOKEN: ${{ github.token }}
+      DRY: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install numpy pandas requests pygrib matplotlib shapely pyproj pyshp
+      - uses: actions/download-artifact@v4
+        with: { name: auto-work, path: auto-work }
+      - name: Status
+        if: env.DRY != 'true'
+        run: python ml/auto_status.py --day ${{ matrix.run.day }} --area ${{ matrix.run.job }}=frames
+      - name: MRMS frames (area ${{ matrix.run.job }})
+        run: |
+          D=${{ matrix.run.day }}
+          export ML_REGION="$GITHUB_WORKSPACE/auto-work/$D/${{ matrix.run.region }}"
+          s="${D:0:4}-${D:4:2}-${D:6:2}T12:00"; e=$(date -u -d "${D} + 1 day" +%Y-%m-%dT12:00)
+          python ml/build_frames.py --file $D --start $s --end $e --out ml-out
+          tar -cf $D.tar -C ml-out $D
+          ls -l $D.tar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.run.day }}-a${{ matrix.run.job }}
+          path: ${{ matrix.run.day }}.tar
+          retention-days: 2
+          compression-level: 0
+
+  # 2) MesoNet detection, the slow part: each machine takes a contiguous block of the day's frames
+  detect:
+    needs: [plan, frames]
+    if: ${{ always() && needs.plan.outputs.parts != '[]' && needs.plan.outputs.parts != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        p: ${{ fromJSON(needs.plan.outputs.parts) }}
+    env:
+      ML_BOX: ${{ matrix.p.box }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -125,21 +176,53 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - run: pip install numpy pandas requests pygrib matplotlib shapely pyproj pyshp && pip install torch --index-url https://download.pytorch.org/whl/cpu
       - uses: actions/download-artifact@v4
+        with: { name: "frames-${{ matrix.p.day }}-a${{ matrix.p.job }}", path: . }
+      - name: Detection, part ${{ matrix.p.part }} of ${{ matrix.p.parts }} (area ${{ matrix.p.job }})
+        run: |
+          gh release download ml-model-v1 -R ${{ github.repository }} -p "mesonet.pt" -D model
+          python ml/detect.py --tar ${{ matrix.p.day }}.tar --model model/mesonet.pt --out parts --part ${{ matrix.p.part }}/${{ matrix.p.parts }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: det-${{ matrix.p.day }}-a${{ matrix.p.job }}-p${{ matrix.p.part }}
+          path: parts/
+          retention-days: 2
+
+  # 3) join the parts, then tracking, backward tracing, edge flags (minutes)
+  track:
+    needs: [plan, frames, detect]
+    if: ${{ always() && needs.plan.outputs.runs != '[]' && needs.plan.outputs.runs != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ${{ fromJSON(needs.plan.outputs.runs) }}
+    env:
+      ML_BOX: ${{ matrix.run.box }}
+      GH_TOKEN: ${{ github.token }}
+      DRY: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install numpy pandas requests pygrib matplotlib shapely pyproj pyshp && pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
         with: { name: auto-work, path: auto-work }
-      - name: Status
-        run: python ml/auto_status.py --day ${{ matrix.run.day }} --area ${{ matrix.run.job }}=running
-      - name: MRMS frames, detection, tracking (area ${{ matrix.run.job }})
+      - uses: actions/download-artifact@v4
+        with: { name: "frames-${{ matrix.run.day }}-a${{ matrix.run.job }}", path: . }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "det-${{ matrix.run.day }}-a${{ matrix.run.job }}-p*", path: parts }
+      - name: Join detections, track (area ${{ matrix.run.job }})
         run: |
           D=${{ matrix.run.day }}
           export ML_REGION="$GITHUB_WORKSPACE/auto-work/$D/${{ matrix.run.region }}"
-          s="${D:0:4}-${D:4:2}-${D:6:2}T12:00"; e=$(date -u -d "${D} + 1 day" +%Y-%m-%dT12:00)
-          python ml/build_frames.py --file $D --start $s --end $e --out ml-out
-          tar -cf $D.tar -C ml-out $D
-          gh release download ml-model-v1 -R ${{ github.repository }} -p "mesonet.pt" -D model
-          python ml/detect.py --tar $D.tar --model model/mesonet.pt --out det
+          n=$(find parts -name "${D}_part*.csv.gz" | wc -l)
+          echo "$n of ${{ matrix.run.parts }} detection parts"
+          if [ "$n" -lt "${{ matrix.run.parts }}" ]; then echo "::error::missing detection parts"; exit 1; fi
+          python ml/detect.py --tar $D.tar --merge parts --out det
           python ml/predict_day.py --day $D --det det --frames work-detect/$D --out pred/a${{ matrix.run.job }} --restrict
       - name: Status
-        if: always()
+        if: ${{ always() && env.DRY != 'true' }}
         run: python ml/auto_status.py --day ${{ matrix.run.day }} --area ${{ matrix.run.job }}=${{ job.status == 'success' && 'done' || 'failed' }}
       - uses: actions/upload-artifact@v4
         if: always()
@@ -150,7 +233,7 @@ jobs:
 
   publish:
     needs: [plan, track]
-    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.days != '[]' }}
+    if: ${{ always() && needs.plan.result == 'success' && needs.plan.outputs.days != '[]' && inputs.dry_run != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:
@@ -260,8 +343,8 @@ jobs:
           python ml/auto_status.py --day $D --only-if-same-day --stage done --message "Published; radar loop follows in about 20 minutes" --set "published=\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\""
 
   status-failed:
-    needs: [plan, track, publish, deploy]
-    if: ${{ failure() && needs.plan.outputs.days != '[]' && needs.plan.outputs.days != '' }}
+    needs: [plan, frames, detect, track, publish, deploy]
+    if: ${{ failure() && needs.plan.outputs.days != '[]' && needs.plan.outputs.days != '' && inputs.dry_run != true }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

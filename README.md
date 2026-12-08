@@ -216,18 +216,23 @@ The computer button next to the day/night button switches the whole page to the 
 (`?auto`): the map, charts, tables and day list then come only from `data-auto.json`, `env-auto.json`,
 `warnings-auto.json` and `radar-auto/`, so nothing from those days touches the hand-tracked statistics.
 
-`.github/workflows/auto-tracks.yml` runs every day at 12:20 UTC on the convective day that just ended
-(12Z–12Z), catching up missed days of the past week (up to 3 per run); "Run workflow" with a day redoes it:
+`.github/workflows/auto-tracks.yml` runs every day at 12:20 UTC (backups at 13:20 and 14:20, which do nothing
+if the day is already done) on the convective day that just ended (12Z–12Z), catching up missed days of the
+past week (up to 3 per run); "Run workflow" with a day redoes it ("dry run" runs the model and publishes
+nothing). Each stage writes `auto-status.json` on the `status` branch (`ml/auto_status.py`), which the AI
+part shows as a live note under the title.
 
-1. `ml/auto_area.py`: SPC's 1300Z Day 1 categorical outlook, Marginal or greater, grown by 100 km (any
-   shape). Separate risk areas are separate runs.
-2. `ml/build_frames.py` + `ml/detect.py` + `ml/predict_day.py --restrict`: MRMS frames for each area's
-   bounding box, MesoNet v2 detections kept only inside the buffered area, the retuned tracker, backward
+1. `ml/auto_area.py`: SPC's 1300Z Day 1 categorical outlook, the whole general-thunder area (Marginal or
+   greater before 8 Dec 2026), grown by 100 km (any shape). Separate areas are separate runs.
+2. `ml/build_frames.py` (one machine per area), `ml/detect.py --part i/n` (detection split in time across
+   up to ~1 machine per 75 min of work, run in parallel), then `ml/detect.py --merge` + `ml/predict_day.py
+   --restrict`: MRMS frames for each area's bounding box, MesoNet v2 detections kept only inside the
+   buffered area, the retuned tracker, backward
    tracing to 35 dBZ (stopped at the area's edge), and AzShear along each track. A meso whose first or last
    point is within 10 km of the area's edge, or within 10 min of 12Z at either end of the window, is
    flagged (`edge_start` / `edge_end`): the map draws a red outline around it and says why.
 3. `ml/auto_merge.py`: the day's tracks to `tracks-auto/<day>.csv`; every processed day to
-   `auto/days.json` with its status. Days with no Marginal+ area or no supercells are listed too and show
+   `auto/days.json` with its status. Days with no thunder area or no supercells are listed too and show
    "No automated mid-level mesocyclones found today." on the map.
 4. HRRR environments (`env-auto-*`), NWS products (`nws-cache-auto/`) and radar loops (`radarauto_<day>.tar`
    in the `radar-frames` release), `data-auto.json` etc., and a site deploy that takes the hand-tracked

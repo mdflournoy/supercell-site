@@ -401,7 +401,7 @@ def main() -> None:
         "ncei_missing": missing, "problems": problems,
     }
     if days_meta is not None:
-        out["auto"] = {"model": "MesoNet v2, traced back to 35 dBZ", "outlook": "SPC 1300Z Day 1, Marginal or greater + 100 km"}
+        out["auto"] = {"model": "MesoNet v2, traced back to 35 dBZ", "outlook": "SPC 1300Z Day 1, general thunder or greater + 100 km (Marginal or greater before 8 Dec 2026)"}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, separators=(",", ":")))
     for p in problems:

@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Automated tracks, step 1: the analysis area for one convective day (12Z day D to 12Z day D+1).
 
-Takes SPC's 1300Z Day 1 categorical outlook issued on day D, keeps Marginal or greater, and grows it by
+Takes SPC's 1300Z Day 1 categorical outlook issued on day D, keeps the whole general-thunder area (TSTM and
+every higher category; since 8 Dec 2026, before that Marginal or greater), and grows it by
 BUFFER_KM (distances in the CONUS Albers projection, EPSG:5070). Separate risk areas become separate
 model runs; areas whose bounding boxes overlap are run together. MRMS only comes in rectangles, so each
 run downloads its area's bounding box, but detections outside the buffered shape are discarded later
 (ml/predict_day.py --restrict) and the shape's boundary is the "edge" for edge flags.
 
 Writes to --out:
-  area.geojson            the buffered Marginal+ area (one feature per run, property "job")
+  area.geojson            the buffered thunder area (one feature per run, property "job")
   area_<job>.geojson      that run's part of the area (used as ML_REGION)
-  jobs.json               [{"job", "box": "lat0,lat1,lon0,lon1", "region": path, "mpix"}]
-  outlook.json            status ("ok" | "no_mrgl" | "no_outlook"), highest category, source URL
+  jobs.json               [{"job", "box": "lat0,lat1,lon0,lon1", "region": path, "mpix", "parts"}]
+                          parts: machines the detection is split across in time (~DETECT_MIN minutes each)
+  outlook.json            status ("ok" | "no_tstm" | "no_outlook"), highest category, source URL
 
   python ml/auto_area.py --day 20261205 --out auto-work
 """
@@ -32,7 +34,9 @@ BUFFER_KM = 100.0
 SIMPLIFY_KM = 2.0
 DX = 0.005                                   # MRMS AzShear grid, degrees
 CATS = ["TSTM", "MRGL", "SLGT", "ENH", "MDT", "HIGH"]
-KEEP = {"MRGL", "SLGT", "ENH", "MDT", "HIGH"}
+KEEP = set(CATS)                             # general thunder or greater
+MIN_PER_MPIX = 13.5                          # detection time on a GitHub runner, 24 h of 4-min frames
+DETECT_MIN = 75                              # target minutes per detection machine
 ARCH = "https://www.spc.noaa.gov/products/outlook/archive"
 
 
@@ -98,7 +102,7 @@ def main() -> None:
     keep = [g for lab, g in feats if lab in KEEP]
     jobs = []
     if url is not None and not keep:
-        info["status"] = "no_mrgl"
+        info["status"] = "no_tstm"
     elif keep:
         fwd = Transformer.from_crs("EPSG:4326", "EPSG:5070", always_xy=True).transform
         inv = Transformer.from_crs("EPSG:5070", "EPSG:4326", always_xy=True).transform
@@ -132,7 +136,7 @@ def main() -> None:
             (out / f"area_{k}.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [f]}))
             feats_out.append(f)
             jobs.append({"job": k, "box": f"{la0:.2f},{la1:.2f},{lo0:.2f},{lo1:.2f}", "region": f"area_{k}.geojson",
-                         "mpix": round(mpix, 1)})
+                         "mpix": round(mpix, 1), "parts": max(1, math.ceil(mpix * MIN_PER_MPIX / DETECT_MIN))})
         (out / "area.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": feats_out}))
         info["status"] = "ok"
     info["jobs"] = len(jobs)
