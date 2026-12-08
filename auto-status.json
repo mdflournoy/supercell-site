@@ -2,9 +2,13 @@
  "day": "20261207",
  "run_id": "48063022220",
  "started": "2026-12-08T12:46:05Z",
- "updated": "2026-12-08T12:46:22Z",
+ "updated": "2026-12-08T13:18:36Z",
  "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/48063022220",
- "stage": "model",
- "message": "Running MesoNet v2 on 1 area of the 1300Z outlook",
- "areas": {"0": "running"}
+ "stage": "done",
+ "message": "Published; radar loop follows in about 20 minutes",
+ "areas": {
+  "0": "done"
+ },
+ "published": "2026-12-08T13:18:36Z",
+ "result": "3 supercells, 3 mesocyclones"
 }
