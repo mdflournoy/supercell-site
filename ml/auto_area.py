@@ -23,6 +23,7 @@ import argparse
 import io
 import json
 import math
+import os
 import sys
 import time
 import zipfile
@@ -36,7 +37,7 @@ DX = 0.005                                   # MRMS AzShear grid, degrees
 CATS = ["TSTM", "MRGL", "SLGT", "ENH", "MDT", "HIGH"]
 KEEP = set(CATS)                             # general thunder or greater
 MIN_PER_MPIX = 13.5                          # detection time on a GitHub runner, 24 h of 4-min frames
-DETECT_MIN = 75                              # target minutes per detection machine
+DETECT_MIN = float(os.environ.get("DETECT_MIN") or 75)   # target minutes per detection machine
 ARCH = "https://www.spc.noaa.gov/products/outlook/archive"
 
 

@@ -29,6 +29,9 @@ on:
         description: "Test: run the model but publish nothing (no commits, no status note, no deploy)"
         type: boolean
         default: false
+      detect_minutes:
+        description: "Target detection minutes per machine (blank = 75; smaller = more machines)"
+        default: ""
 
 permissions:
   contents: write
@@ -50,6 +53,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       DRY: ${{ inputs.dry_run }}
+      DETECT_MIN: ${{ inputs.detect_minutes }}
     outputs:
       parts: ${{ steps.p.outputs.parts }}
       runs: ${{ steps.p.outputs.runs }}
