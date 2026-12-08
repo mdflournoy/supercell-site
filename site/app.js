@@ -108,8 +108,10 @@
       let dot = "run", text;
       if (st.stage === "done") {
         dot = "ok";
-        text = `${day} run done${st.result ? `: ${st.result}` : ""} · published ${local(st.published || st.updated)}`
-          + (have.has(st.day) ? "" : ` · <a href="" onclick="location.reload(true);return false">refresh to see it</a>`);
+        const d0 = new Date(Date.UTC(+st.day.slice(0, 4), +st.day.slice(4, 6) - 1, +st.day.slice(6, 8)));
+        const d1 = new Date(d0.getTime() + 86400000);
+        const fmt = (d) => `${d.getUTCDate()} ${d.toLocaleString("en-US", { month: "long", timeZone: "UTC" })} ${d.getUTCFullYear()}`;
+        text = `12z ${fmt(d0)} - 12z ${fmt(d1)} complete`;
       } else if (st.stage === "failed") {
         dot = "bad";
         text = `${day} run failed · ${st.message || ""} <span class="dim">(${ago(st.updated)})</span>`;
@@ -118,7 +120,8 @@
         const prog = st.stage === "model" && areas.length ? ` (area${areas.length > 1 ? "s" : ""}: ${nDone} of ${areas.length} done)` : "";
         text = `${day} run in progress: ${step}${prog} · started ${local(st.started)} <span class="dim">· updated ${ago(st.updated)}</span>`;
       }
-      $("runNote").innerHTML = `<span class="dot ${dot}"></span><span>${text}${st.run_url ? ` · <a href="${st.run_url}" target="_blank" rel="noopener">details</a>` : ""}</span>`;
+      const link = st.run_url && dot !== "ok" ? ` · <a href="${st.run_url}" target="_blank" rel="noopener">details</a>` : "";
+      $("runNote").innerHTML = `<span class="dot ${dot}"></span><span>${text}${link}</span>`;
       $("runNote").hidden = false;
       clearTimeout(timer);
       if (st.stage !== "done" && st.stage !== "failed") timer = setTimeout(poll, 60000);
