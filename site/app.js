@@ -74,6 +74,7 @@
     t.mlabels = t.mesos.map((mi) => M[mi].label).join(", ");
   });
   const uniq = (ids) => [...new Set(ids)];
+  window.__M = M; window.__S = S; window.__T = T;
 
   // a day with no tracks (automated days only) spans 12Z to 12Z
   const caseSpan = (c) => { const d0 = Date.parse(`${c.date}T12:00:00Z`) / 1000; return [d0, d0 + 86400]; };
@@ -431,6 +432,20 @@
     envLoading ||= fetch(`env${SFX}.json`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then((d) => { ENV_COLS = d.cols || []; ENV = d.recs || d; return ENV; }).catch((err) => { console.warn("env.json:", err); ENV = []; return ENV; });
     return envLoading;
+  }
+  // AI part: the hand-tracked days' environments, drawn dashed behind the AI violins as a reference
+  let REF = null, refLoading = null;
+  function loadRef() {
+    if (!AUTO) return Promise.resolve(null);
+    refLoading ||= Promise.all(["data.json", "env.json"].map((f) => fetch(f, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })))
+      .then(([d, e]) => {
+        const M = d.mesos, S = d.supercells, T = d.tornadoes;
+        M.forEach((m) => { m.t0 = m.pts[0][0]; m.tornadic = m.tor.length > 0; });
+        S.forEach((sc) => { sc.tornadic = sc.mesos.some((mi) => M[mi].tornadic); });
+        REF = { M, S, T, ENV: e.recs || e, cols: e.cols || [] };
+        return REF;
+      }).catch((err) => { console.warn("hand-tracked reference:", err); return null; });
+    return refLoading;
   }
   const ENV_R = 40, ENV_HALF = 45; // km, degrees (matches scripts/hrrr_env.py)
   function wedge(lat, lon, dir) {
@@ -1242,11 +1257,14 @@
     ["lr85", "850–500 hPa lapse rate", "°C km⁻¹"], ["lr75", "700–500 hPa lapse rate", "°C km⁻¹"],
     ["stp_eff_obs", "Effective-layer STP (with CIN)", "dimensionless"], ["scp_obs", "SCP", "dimensionless"],
   ];
-  function envSample(sel) {
+  // ctx: the storms and environments to sample (default: this page's); scSet: supercell indices to keep (null = all)
+  function envSample(sel, ctx = null, scSet = null) {
+    const pageEnv = ENV;
+    const { M, S, T, ENV: E } = ctx || { M: window.__M, S: window.__S, T: window.__T, ENV: pageEnv };
     const mode = $("envClass").value, subset = $("envSubset").value;
     const peakNon = $("envPeakNon").value, peakTor = $("envPeakTor").value;
-    const scSet = new Set(sel.scs.map((s) => S.indexOf(s)));
-    const recs = ENV.filter((e) => scSet.has(M[e.m].sc));
+    scSet ||= new Set(sel.scs.map((s) => S.indexOf(s)));
+    const recs = scSet === "all" ? E.slice() : E.filter((e) => scSet.has(M[e.m].sc));
     const isTor = (e) => (mode === "sc" ? S[M[e.m].sc].tornadic : M[e.m].tornadic);
     const keyOf = (e) => (mode === "sc" ? `s${M[e.m].sc}` : `m${e.m}`);
     if (subset === "all") return { recs, isTor, skipped: 0 };
@@ -1300,7 +1318,7 @@
   function violinSVG(groups, unit) {
     const W = 290, H = 236, ml = 42, mr = 6, mt = 8, mb = 34, pw = W - ml - mr, ph = H - mt - mb;
     const grid = css("--grid"), muted = css("--muted"), axis = css("--axis"), ink = css("--ink"), surf = css("--surface");
-    const allv = groups[1].vals;
+    const allv = groups[1].vals.concat(groups[1].ref || []);
     let lo = Math.min(...allv), hi = Math.max(...allv);
     if (!allv.length) { lo = 0; hi = 1; }
     if (hi - lo < 1e-9) { const d = Math.abs(hi) * 0.1 || 1; lo -= d; hi += d; }
@@ -1313,6 +1331,19 @@
       const cx = ml + slot * (gi + 0.5), sorted = gr.vals.slice().sort((a, b) => a - b);
       gr.stats = { n: sorted.length, med: quant(sorted, 0.5), q1: quant(sorted, 0.25), q3: quant(sorted, 0.75), mean: sorted.length ? mean(sorted) : null };
       g += `<text x="${cx}" y="${H - 18}" text-anchor="middle" font-size="11" font-weight="600" fill="${gr.color}">${gr.name}</text><text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="10" fill="${muted}">n = ${sorted.length}</text>`;
+      if (gr.ref && gr.ref.length > 1) {   // reference (hand-tracked days): translucent, dashed, behind
+        const rs = gr.ref.slice().sort((a, b) => a - b), rc = muted;
+        if (rs[rs.length - 1] > rs[0]) {
+          const { ys, ds } = kde(rs, rs[0], rs[rs.length - 1]);
+          const dmax = Math.max(...ds), w = ds.map((d) => d / dmax * half);
+          const right = ys.map((y, i) => `${(cx + w[i]).toFixed(1)},${Y(y).toFixed(1)}`), left = ys.map((y, i) => `${(cx - w[i]).toFixed(1)},${Y(y).toFixed(1)}`).reverse();
+          g += `<polygon points="${right.concat(left).join(" ")}" fill="${rc}" fill-opacity="0.07" stroke="${rc}" stroke-opacity="0.75" stroke-width="1.1" stroke-dasharray="4 3" pointer-events="none"/>`;
+        }
+        const rq1 = quant(rs, 0.25), rq3 = quant(rs, 0.75), rmed = quant(rs, 0.5), rx = cx + 9;
+        gr.refStats = { n: rs.length, med: rmed, q1: rq1, q3: rq3 };
+        g += `<line x1="${rx}" x2="${rx}" y1="${Y(rq1)}" y2="${Y(rq3)}" stroke="${ink}" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="3 2.5" pointer-events="none"/>`
+          + `<line x1="${rx - 6}" x2="${rx + 6}" y1="${Y(rmed)}" y2="${Y(rmed)}" stroke="${ink}" stroke-opacity="0.7" stroke-width="1.6" pointer-events="none"/>`;
+      }
       if (!sorted.length) return;
       let shape = "", wAt = () => 0;
       if (sorted.length > 1 && sorted[sorted.length - 1] > sorted[0]) {
@@ -1345,21 +1376,27 @@
     const nSc = new Set(recs.map((e) => M[e.m].sc)).size, nTor = recs.filter(isTor).length;
     const unit = mode === "sc" ? "supercell" : "mesocyclone";
     const what = subset === "all" ? "every hourly environment" : subset === "initial" ? `the first hourly environment of each ${unit}` : `the hourly environment nearest each ${unit}'s peak`;
-    $("envNote").textContent = `${nf(recs.length)} HRRR inflow environments${AUTO ? "" : ` (${nf(nTor)} tornadic, ${nf(recs.length - nTor)} nontornadic)`} from ${nSc} supercell${nSc === 1 ? "" : "s"} active in the window, using ${what}${AUTO ? "" : `; tornadic = ${mode === "sc" ? "any mesocyclone in a tornadic supercell" : "the mesocyclone itself produced a tornado"}`}.${skipped ? ` ${skipped} ${unit}${skipped === 1 ? "" : "s"} without a peak time (no AzShear data or no timed tornado) left out.` : ""} SRH uses observed storm motion.`;
+    $("envNote").textContent = `${nf(recs.length)} HRRR inflow environments${AUTO ? "" : ` (${nf(nTor)} tornadic, ${nf(recs.length - nTor)} nontornadic)`} from ${nSc} supercell${nSc === 1 ? "" : "s"} active in the window, using ${what}${AUTO && REF ? ` (dashed: all ${nf(REF.S.length)} hand-tracked supercells, same choice)` : ""}${AUTO ? "" : `; tornadic = ${mode === "sc" ? "any mesocyclone in a tornadic supercell" : "the mesocyclone itself produced a tornado"}`}.${skipped ? ` ${skipped} ${unit}${skipped === 1 ? "" : "s"} without a peak time (no AzShear data or no timed tornado) left out.` : ""} SRH uses observed storm motion.`;
+    if (AUTO && !REF) loadRef().then((r) => r && renderEnvStats());
+    const ref = AUTO && REF ? envSample(null, REF, "all").recs : null;
     $("violins").innerHTML = VIOLIN_VARS.map(([col, label, u], vi) => {
-      const k = ENV_COLS.indexOf(col);
+      const k = ENV_COLS.indexOf(col), rk = REF ? REF.cols.indexOf(col) : -1;
       const pick = (f) => recs.map((e) => [e.v[k], e]).filter(([v, e]) => v != null && f(e));
       // AI part: no tornado information, so neither the tornadic nor the nontornadic distribution is drawn
       const tor = pick(isTor), non = AUTO ? [] : pick((e) => !isTor(e)), all = pick(() => true);
       const groups = [
         { name: "Tornadic", color: torC, vals: tor.map((x) => x[0]) },
-        { name: "All", color: grayC, vals: all.map((x) => x[0]) },
+        { name: "All", color: grayC, vals: all.map((x) => x[0]), ref: ref && rk >= 0 ? ref.map((e) => e.v[rk]).filter((v) => v != null) : null },
         { name: "Nontornadic", color: nonC, vals: non.map((x) => x[0]) },
       ];
       const svg = violinSVG(groups, u);
       const md = (gr) => (gr.stats.med == null ? "—" : nf(gr.stats.med, Math.abs(gr.stats.med) < 100 ? 1 : 0));
       envStatsCache[vi] = { groups, label, u };
-      return `<div class="card violin-card" data-vi="${vi}"><h2>${label}${u === "dimensionless" ? "" : ` <span class="unit">(${u})</span>`}</h2><p class="hint">Medians: <span style="color:${torC};font-weight:600">${md(groups[0])}</span> vs. <span style="color:${nonC};font-weight:600">${md(groups[2])}</span>${pctDiff(groups[0].stats.med, groups[2].stats.med, torC)}</p>${svg}</div>`;
+      const rs = groups[1].refStats;
+      const hint = AUTO
+        ? `Median: <span style="font-weight:600">${md(groups[1])}</span>${rs ? ` <span style="color:var(--muted)">· hand-tracked (dashed): ${md({ stats: rs })}</span>` : ""}`
+        : `Medians: <span style="color:${torC};font-weight:600">${md(groups[0])}</span> vs. <span style="color:${nonC};font-weight:600">${md(groups[2])}</span>${pctDiff(groups[0].stats.med, groups[2].stats.med, torC)}`;
+      return `<div class="card violin-card" data-vi="${vi}"><h2>${label}${u === "dimensionless" ? "" : ` <span class="unit">(${u})</span>`}</h2><p class="hint">${hint}</p>${svg}</div>`;
     }).join("");
   }
   const envStatsCache = {};
