@@ -565,7 +565,6 @@
   // ---------------------------------------------------------------- SPC Day 1 outlook (outlooks.json, scripts/spc_outlook.py)
   // the 1630Z categorical outlook of the picked day, layered (each category covers its whole area), under everything
   let SPC = null, spcIssue = "1630", spcLoading = null;
-  const SPC_NAME = { TSTM: "General thunder", MRGL: "Marginal", SLGT: "Slight", ENH: "Enhanced", MDT: "Moderate", HIGH: "High" };
   async function loadSpc() {
     if (SPC) return SPC;
     spcLoading ||= fetch("outlooks.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -573,18 +572,12 @@
     return spcLoading;
   }
   function drawSpc() {
-    const key = $("spcKey");
-    if (dayOnly == null) { key.hidden = true; return; }
-    const day = C[dayOnly].file.slice(0, 8), cats = SPC[day];
-    key.hidden = false;
-    if (!cats) { key.innerHTML = `<span>SPC ${spcIssue}Z Day 1: not available for this day</span>`; return; }
-    for (const c of cats) {
+    if (dayOnly == null) return;
+    const cats = SPC[C[dayOnly].file.slice(0, 8)];
+    for (const c of cats || []) {
       const fill = css(`--spc-${c.c}`), line = css(`--spc-${c.c}-l`);
       for (const ring of c.poly) L.polygon(ring, { renderer, color: line, weight: 1.3, opacity: 0.95, fillColor: fill, fillOpacity: 0.1, interactive: false }).addTo(layer);
     }
-    key.innerHTML = `<span style="color:var(--muted)">SPC ${spcIssue}Z Day 1:</span>` + (cats.length
-      ? cats.map((c) => `<span><span class="sw-spc" style="background:color-mix(in srgb, var(--spc-${c.c}) 60%, transparent);border-color:var(--spc-${c.c}-l)"></span>${SPC_NAME[c.c]}</span>`).join("")
-      : "<span>no thunder areas</span>");
   }
   function radarUI() {
     const ok = RADAR.pick != null;
@@ -592,7 +585,6 @@
     if (!ok) $("showSpc").checked = false;
     $("spcLbl").classList.toggle("is-off", !ok);
     $("spcLbl").title = ok ? `SPC's ${spcIssue}Z Day 1 categorical outlook for this day` : "Pick a single day to show the SPC outlook";
-    if (!$("showSpc").checked) $("spcKey").hidden = true;
     $("showRadar").disabled = !ok;
     if (!ok) $("showRadar").checked = false;
     $("radarLbl").classList.toggle("is-off", !ok);
