@@ -1278,11 +1278,12 @@
     const nSc = new Set(recs.map((e) => M[e.m].sc)).size, nTor = recs.filter(isTor).length;
     const unit = mode === "sc" ? "supercell" : "mesocyclone";
     const what = subset === "all" ? "every hourly environment" : subset === "initial" ? `the first hourly environment of each ${unit}` : `the hourly environment nearest each ${unit}'s peak`;
-    $("envNote").textContent = `${nf(recs.length)} HRRR inflow environments (${nf(nTor)} tornadic, ${nf(recs.length - nTor)} nontornadic) from ${nSc} supercell${nSc === 1 ? "" : "s"} active in the window, using ${what}; tornadic = ${mode === "sc" ? "any mesocyclone in a tornadic supercell" : "the mesocyclone itself produced a tornado"}.${skipped ? ` ${skipped} ${unit}${skipped === 1 ? "" : "s"} without a peak time (no AzShear data or no timed tornado) left out.` : ""} SRH uses observed storm motion.`;
+    $("envNote").textContent = `${nf(recs.length)} HRRR inflow environments${AUTO ? "" : ` (${nf(nTor)} tornadic, ${nf(recs.length - nTor)} nontornadic)`} from ${nSc} supercell${nSc === 1 ? "" : "s"} active in the window, using ${what}${AUTO ? "" : `; tornadic = ${mode === "sc" ? "any mesocyclone in a tornadic supercell" : "the mesocyclone itself produced a tornado"}`}.${skipped ? ` ${skipped} ${unit}${skipped === 1 ? "" : "s"} without a peak time (no AzShear data or no timed tornado) left out.` : ""} SRH uses observed storm motion.`;
     $("violins").innerHTML = VIOLIN_VARS.map(([col, label, u], vi) => {
       const k = ENV_COLS.indexOf(col);
       const pick = (f) => recs.map((e) => [e.v[k], e]).filter(([v, e]) => v != null && f(e));
-      const tor = pick(isTor), non = pick((e) => !isTor(e)), all = pick(() => true);
+      // AI part: no tornado information, so neither the tornadic nor the nontornadic distribution is drawn
+      const tor = pick(isTor), non = AUTO ? [] : pick((e) => !isTor(e)), all = pick(() => true);
       const groups = [
         { name: "Tornadic", color: torC, vals: tor.map((x) => x[0]) },
         { name: "All", color: grayC, vals: all.map((x) => x[0]) },
