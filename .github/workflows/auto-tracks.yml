@@ -48,7 +48,10 @@ jobs:
       runs: ${{ steps.p.outputs.runs }}
       days: ${{ steps.p.outputs.days }}
     steps:
+      # latest main, not the commit at trigger time: a backup run queued behind a running one must see the
+      # days.json that run commits, or it would process the same day again
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install requests shapely pyproj pyshp
