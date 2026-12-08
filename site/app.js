@@ -276,6 +276,7 @@
     const showNon = $("showNon").checked, showTor = $("showTorM").checked, showPaths = $("showPaths").checked;
     const surface = css("--surface"), nonC = css("--nontor"), torC = css("--tor"), pathC = css("--torpath");
     const order = sel.mesos.slice().sort((x, y) => M[x].tornadic - M[y].tornadic); // tornadic on top
+    if ($("showSpc").checked && SPC) drawSpc();
     if ($("showWarn").checked && WARN) drawWarn(sel, a, b, showNon, showTor);
     if ($("showEnv").checked && ENV) drawEnv(sel, a, b, showNon, showTor, torC, nonC);
     const labelsOn = b - a <= 36 * 3600, labels = [];
@@ -558,8 +559,37 @@
     const gap = f.missing ? `<br><span style="color:firebrick">- - -</span> <span class="dim">no data from ${f.missing.join(", ")}: filled from ${f.fill_by.join(", ")}</span>` : "";
     box.innerHTML = `0.5° reflectivity <b>${fmtHM(f.t)}</b> <span class="dim">· ${f.radars.join(", ")}${edge ? ` · ${edge} frame of the day` : ""}</span>${gap}`;
   }
+  // ---------------------------------------------------------------- SPC Day 1 outlook (outlooks.json, scripts/spc_outlook.py)
+  // the 1630Z categorical outlook of the picked day, layered (each category covers its whole area), under everything
+  let SPC = null, spcIssue = "1630", spcLoading = null;
+  const SPC_NAME = { TSTM: "General thunder", MRGL: "Marginal", SLGT: "Slight", ENH: "Enhanced", MDT: "Moderate", HIGH: "High" };
+  async function loadSpc() {
+    if (SPC) return SPC;
+    spcLoading ||= fetch("outlooks.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((d) => { SPC = d.days || {}; spcIssue = d.issue || spcIssue; return SPC; }).catch((err) => { console.warn("outlooks.json:", err); SPC = {}; return SPC; });
+    return spcLoading;
+  }
+  function drawSpc() {
+    const key = $("spcKey");
+    if (dayOnly == null) { key.hidden = true; return; }
+    const day = C[dayOnly].file.slice(0, 8), cats = SPC[day];
+    key.hidden = false;
+    if (!cats) { key.innerHTML = `<span>SPC ${spcIssue}Z Day 1: not available for this day</span>`; return; }
+    for (const c of cats) {
+      const fill = css(`--spc-${c.c}`), line = css(`--spc-${c.c}-l`);
+      for (const ring of c.poly) L.polygon(ring, { renderer, color: line, weight: 1.3, opacity: 0.95, fillColor: fill, fillOpacity: 0.3, interactive: false }).addTo(layer);
+    }
+    key.innerHTML = `<span style="color:var(--muted)">SPC ${spcIssue}Z Day 1:</span>` + (cats.length
+      ? cats.map((c) => `<span><span class="sw-spc" style="background:color-mix(in srgb, var(--spc-${c.c}) 60%, transparent);border-color:var(--spc-${c.c}-l)"></span>${SPC_NAME[c.c]}</span>`).join("")
+      : "<span>no thunder areas</span>");
+  }
   function radarUI() {
     const ok = RADAR.pick != null;
+    $("showSpc").disabled = !ok;
+    if (!ok) $("showSpc").checked = false;
+    $("spcLbl").classList.toggle("is-off", !ok);
+    $("spcLbl").title = ok ? `SPC's ${spcIssue}Z Day 1 categorical outlook for this day` : "Pick a single day to show the SPC outlook";
+    if (!$("showSpc").checked) $("spcKey").hidden = true;
     $("showRadar").disabled = !ok;
     if (!ok) $("showRadar").checked = false;
     $("radarLbl").classList.toggle("is-off", !ok);
@@ -1607,6 +1637,13 @@
     render();
   });
   ["warnSps", "warnSvr", "warnTor"].forEach((id) => $(id).addEventListener("change", () => { warnUI(); render(); }));
+  // SPC Outlook: off at load, only for a single picked day
+  $("showSpc").checked = false;
+  $("showSpc").addEventListener("change", async () => {
+    if ($("showSpc").checked) await loadSpc();
+    radarUI();
+    render();
+  });
   // Radar: off at load, only for a single picked day
   $("showRadar").checked = false;
   radarUI();

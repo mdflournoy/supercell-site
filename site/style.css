@@ -128,9 +128,16 @@ button.ghost { background: transparent; }
 .legend .sw.path { border-top-width: 5px; border-color: var(--torpath); }
 .map-head { position: relative; }
 /* floats over the top edge of the map: takes no room, so neither the toggles nor the map move */
-.map-head .nws-sub { position: absolute; top: calc(100% + 8px); left: 12px; z-index: 1100; display: flex; gap: 14px;
-  align-items: center; padding: 6px 12px; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px;
-  box-shadow: var(--shadow); color: var(--ink-2); font-size: 13px; }
+.map-head .map-float { position: absolute; top: calc(100% + 8px); left: 12px; z-index: 1100; display: flex; flex-direction: column;
+  align-items: flex-start; gap: 6px; pointer-events: none; }
+.map-head .nws-sub, .map-head .spc-key { pointer-events: auto; display: flex; gap: 14px; align-items: center; padding: 6px 12px;
+  background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; box-shadow: var(--shadow); color: var(--ink-2); font-size: 13px; }
+.map-head .spc-key { gap: 10px; font-size: 12px; }
+.map-head .spc-key[hidden] { display: none; }
+.spc-key .sw-spc { display: inline-block; width: 14px; height: 10px; border: 1.5px solid; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+/* SPC categorical outlook colors (fill, outline) */
+:root { --spc-TSTM: #c1e9c1; --spc-TSTM-l: #55bb55; --spc-MRGL: #7fc57f; --spc-MRGL-l: #3c783c; --spc-SLGT: #f6f67f; --spc-SLGT-l: #d8b800;
+  --spc-ENH: #e6c27f; --spc-ENH-l: #e08a00; --spc-MDT: #e67f7f; --spc-MDT-l: #cc0000; --spc-HIGH: #ff7fff; --spc-HIGH-l: #cc00cc; }
 .map-head .nws-sub-title { color: var(--muted); }
 .map-head .nws-sub[hidden] { display: none; }
 .legend .key[hidden] { display: none; }

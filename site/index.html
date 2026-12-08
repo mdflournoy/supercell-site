@@ -75,15 +75,19 @@
           <label id="pathsLbl"><input type="checkbox" id="showPaths"> Tornado paths</label>
           <label title="HRRR inflow slices (40 km, 90°) at each top of the hour; hover one for its sounding"><input type="checkbox" id="showEnv"> Environments</label>
           <label id="radarLbl" class="is-off" title="Pick a single day to show radar"><input type="checkbox" id="showRadar" disabled> Radar</label>
+          <label id="spcLbl" class="is-off" title="Pick a single day to show the SPC outlook"><input type="checkbox" id="showSpc" disabled> SPC Outlook</label>
           <label title="NWS warnings and special weather statements issued for the tracked storms (polygons as issued)"><input type="checkbox" id="showWarn"> Warnings</label>
           <button id="fitBtn" style="padding:4px 10px">Zoom to tracks</button>
         </div>
-        <!-- Warnings options: their own row under the toggles, so nothing above moves when Warnings is turned on -->
+        <!-- floating over the top-left of the map (take no room, so nothing moves): Warnings options, SPC outlook key -->
+        <div class="map-float">
         <div class="nws-sub" id="nwsSub" hidden>
           <span class="nws-sub-title">Warnings:</span>
           <label title="Special weather statements (SPS)"><input type="checkbox" id="warnSps"> <span class="box sps-w"></span>Statements</label>
           <label title="Severe thunderstorm warnings"><input type="checkbox" id="warnSvr" checked> <span class="box svr-w"></span>Severe</label>
           <label title="Tornado warnings"><input type="checkbox" id="warnTor" checked> <span class="box tor-w"></span>Tornado</label>
+        </div>
+        <div class="spc-key" id="spcKey" hidden></div>
         </div>
       </div>
       <div id="map"><div class="day-empty" id="dayEmpty" hidden>No automated mid-level mesocyclones found today.</div></div>

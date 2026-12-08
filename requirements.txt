@@ -6,3 +6,4 @@ pygrib>=2.1.5
 metpy>=1.6
 ecape==0.1.1
 pyshp>=2.3
+shapely>=2.0

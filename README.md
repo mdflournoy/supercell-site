@@ -148,6 +148,10 @@ cd site && python -m http.server 8000      # open http://localhost:8000
   ← →) to loop; a note at the top of the map says so when Radar is turned on. All of the day's frames load
   at once so the loop steps instantly. The corner label gives the frame time and the radars used. A
   dashed firebrick outline marks where the closest radar had no data and a farther one filled in.
+- **SPC Outlook** checkbox (off by default; only after a single day is picked): SPC's 1630Z Day 1
+  categorical outlook for that day (`scripts/spc_outlook.py`: downloaded once per day from the SPC archive
+  into `spc-cache/`, written to `site/outlooks.json`), drawn under everything else in SPC's colors, with
+  a key over the top-left of the map.
 - **Meso IDs on the map** (e.g. `A1`, in the track's color, at the start of each track) whenever the
   window spans about a day or less — e.g. after picking a day.
 - **Supercells** menu (left of "Jump to a day"): appears once a day is selected (dropdown or Days table)
