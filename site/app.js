@@ -297,6 +297,9 @@
         // (not the tornadic color) -- that end is likely cut off
         L.polyline(latlngs, { renderer, color: css("--edge"), weight: w + 7, opacity: 0.55, lineCap: "round", lineJoin: "round", interactive: false }).addTo(layer);
       }
+      // halo in the background color under each track, like the labels' glow, so tracks stand out over the
+      // basemap, the outlook and warnings
+      if (latlngs.length > 1) L.polyline(latlngs, { renderer, color: css("--surface"), weight: w + 4, opacity: 0.85, lineCap: "round", lineJoin: "round", interactive: false }).addTo(layer);
       const line = (latlngs.length > 1 ? L.polyline(latlngs, { renderer, color: m.tornadic ? torC : nonC, weight: w, opacity: o, lineCap: "round", lineJoin: "round", _w: w, _o: o })
         : L.circleMarker(latlngs[0], { renderer, radius: 3, color: m.tornadic ? torC : nonC, weight: 2, _w: 2, _o: 1 }));
       line.bindTooltip(`<b>${S[m.sc].date} · ${m.label}</b><br>${fmtHM(m.t0)}–${fmtHM(m.t1)} · ${dur(m.life)}${m.tornadic ? ` · ${m.tor.length} tornado${m.tor.length > 1 ? "es" : ""}` : ""}${edgeNote(m)}`, { className: "mt-tip", sticky: true, direction: "top", offset: [0, -8] });
@@ -577,7 +580,7 @@
     if (!cats) { key.innerHTML = `<span>SPC ${spcIssue}Z Day 1: not available for this day</span>`; return; }
     for (const c of cats) {
       const fill = css(`--spc-${c.c}`), line = css(`--spc-${c.c}-l`);
-      for (const ring of c.poly) L.polygon(ring, { renderer, color: line, weight: 1.3, opacity: 0.95, fillColor: fill, fillOpacity: 0.3, interactive: false }).addTo(layer);
+      for (const ring of c.poly) L.polygon(ring, { renderer, color: line, weight: 1.3, opacity: 0.95, fillColor: fill, fillOpacity: 0.1, interactive: false }).addTo(layer);
     }
     key.innerHTML = `<span style="color:var(--muted)">SPC ${spcIssue}Z Day 1:</span>` + (cats.length
       ? cats.map((c) => `<span><span class="sw-spc" style="background:color-mix(in srgb, var(--spc-${c.c}) 60%, transparent);border-color:var(--spc-${c.c}-l)"></span>${SPC_NAME[c.c]}</span>`).join("")
