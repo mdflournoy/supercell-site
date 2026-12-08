@@ -196,6 +196,7 @@ jobs:
 
   deploy:
     needs: publish
+    if: ${{ always() && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     concurrency:
       group: pages
