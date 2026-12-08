@@ -1,0 +1,21 @@
+{
+ "started": "2026-12-08T00:17:08+00:00",
+ "errors": [],
+ "hours_needed": 39,
+ "storm_hours_needed": 432,
+ "finished": "2026-12-08T00:19:43+00:00",
+ "minutes": 2.6,
+ "events": 2,
+ "hours_done": 39,
+ "hours_failed": 0,
+ "hours_left": 0,
+ "downloaded_gb": 15.26,
+ "secs_per_hour_median": 14.5,
+ "storm_hours_written": 432,
+ "storm_hours_missing": 0,
+ "cache_entries": 1859,
+ "new_cache_entries": 432,
+ "levels": 50,
+ "terrain_field": true,
+ "grid_relative_winds": true
+}

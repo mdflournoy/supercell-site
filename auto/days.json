@@ -1,0 +1,24 @@
+{
+ "20261205": {
+  "status": "tracks",
+  "max_cat": "ENH",
+  "outlook": "https://www.spc.noaa.gov/products/outlook/archive/2026/day1otlk_20261205_1300_cat.nolyr.geojson",
+  "buffer_km": 100.0,
+  "areas": 1,
+  "mpix": 5.8,
+  "processed_utc": "2026-12-08T00:17Z",
+  "supercells": 63,
+  "mesos": 71
+ },
+ "20261206": {
+  "status": "tracks",
+  "max_cat": "ENH",
+  "outlook": "https://www.spc.noaa.gov/products/outlook/archive/2026/day1otlk_20261206_1300_cat.nolyr.geojson",
+  "buffer_km": 100.0,
+  "areas": 1,
+  "mpix": 10.5,
+  "processed_utc": "2026-12-08T00:17Z",
+  "supercells": 33,
+  "mesos": 35
+ }
+}
