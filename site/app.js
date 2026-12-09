@@ -304,6 +304,8 @@
       if (l.options._r != null) l.setRadius(on ? l.options._r + 1.5 : l.options._r);
       else l.setStyle({ weight: on ? l.options._w + 3 : l.options._w });
     });
+    // AI part: that supercell's paired tornado reports (triangles are HTML markers: a class makes them bigger)
+    document.querySelectorAll(`.tr-tri[data-sc~="s${si}"]`).forEach((el) => el.classList.toggle("hl", on));
   }
 
   // automated tracks: why a meso's start/end is likely cut off
@@ -428,11 +430,13 @@
     // AI part: SPC preliminary tornado reports, red upside-down triangles; paired ones belong to a mesocyclone
     if (showPaths && AUTO && D.reports) {
       const tri = `<svg width="16" height="15" viewBox="0 0 16 15"><path d="M1.5 1.5 H14.5 L8 13.5 Z" fill="${css("--report")}" stroke="${surface}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+      // unpaired reports (no mesocyclone close enough, e.g. QLCS) stay on the map, faint
       for (const r of D.reports) {
         if (r.t < a || r.t > b || (dayOnly != null && r.case !== dayOnly)) continue;
         const t = r.tor != null ? T[r.tor] : null;
         if (scShow && !(t && t.mesos.some((mi) => scShow.has(M[mi].sc)))) continue;
-        L.marker([r.lat, r.lon], { icon: L.divIcon({ className: "tor-report", html: tri, iconSize: null, iconAnchor: [8, 7] }),
+        const scAttr = t ? uniq(t.mesos.map((mi) => `s${M[mi].sc}`)).join(" ") : "";
+        L.marker([r.lat, r.lon], { icon: L.divIcon({ className: "tor-report", html: `<div class="tr-tri${t ? "" : " unpaired"}" data-sc="${scAttr}">${tri}</div>`, iconSize: null, iconAnchor: [8, 7] }),
           interactive: false, keyboard: false, pane: "trkLabels" }).addTo(layer);
         const pair = t ? `paired with meso <b>${t.mlabels}</b> (${t.pair_km} km, ${Math.abs(t.pair_min)} min from its track)` : "not paired with a mesocyclone";
         const hit = L.circleMarker([r.lat, r.lon], { renderer, radius: 8, color: surface, weight: 0, opacity: 0, fillColor: surface, fillOpacity: 0.01, _r: 8 })

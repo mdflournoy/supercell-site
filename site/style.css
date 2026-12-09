@@ -410,11 +410,18 @@ footer a { color: var(--ink-2); }
 .ai-only { display: none !important; }
 body.auto-mode .ai-only { display: inline-flex !important; }
 body.auto-mode .hand-only { display: none !important; }
-/* AI part: tornado information comes from SPC preliminary reports paired with mesocyclones (scripts/build_data.py) */
+/* AI part: tornado information comes from SPC preliminary reports paired with mesocyclones (scripts/build_data.py);
+   what the model doesn't determine (dissipation mode) is grayed out */
+body.auto-mode .ai-na { opacity: 0.35; filter: grayscale(1); cursor: not-allowed; }
+body.auto-mode .ai-na > * { pointer-events: none; }
 .legend .sw.edge { border-color: var(--nontor); outline: 1.5px dashed var(--edge); outline-offset: 2.5px; margin: 0 5px; }
 .legend .sw.report { width: 0; height: 0; border: none; border-left: 6px solid transparent; border-right: 6px solid transparent;
   border-top: 11px solid var(--report); margin: 0 3px; }
 .tor-report { pointer-events: none; }
+.tr-tri { width: 16px; height: 15px; transform-origin: 8px 7px; transition: transform 0.12s ease, filter 0.12s ease; }
+.tr-tri svg { display: block; }
+.tr-tri.unpaired { opacity: 0.3; }
+.tr-tri.hl { transform: scale(1.7); filter: drop-shadow(0 0 2px var(--surface)); }
 .day-empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1000; pointer-events: none;
   background: var(--surface); color: var(--ink); border: 1px solid var(--ring); border-radius: 10px; box-shadow: var(--shadow);
   padding: 12px 18px; font: 600 15px/1.4 system-ui, sans-serif; text-align: center; max-width: calc(100% - 40px); }

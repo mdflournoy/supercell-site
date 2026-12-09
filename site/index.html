@@ -95,7 +95,7 @@
         <span class="key"><span class="sw tor"></span>Tornadic mesocyclone</span>
         <span class="key"><span class="sw non"></span>Nontornadic mesocyclone</span>
         <span class="key hand-only"><span class="sw path"></span>Tornado path (segment width ~ intensity)</span>
-        <span class="key ai-only"><span class="sw report"></span>SPC preliminary tornado report</span>
+        <span class="key ai-only"><span class="sw report"></span>SPC preliminary tornado report (faint: no mesocyclone within 20 km / 15 min)</span>
         <span class="key ai-only"><span class="sw edge"></span>Dashed red outline: starts or ends at the edge of the analyzed area or 12Z–12Z window (likely cut off)</span>
         <span class="key radar-key" hidden><span class="dbz-bar"></span><span class="dbz-lab">5</span><span class="dbz-lab">75 dBZ</span>&nbsp;0.5° reflectivity</span>
       </div>
@@ -169,7 +169,7 @@
         <p class="hint" id="lifeHint"></p>
         <div class="chart-box"><canvas id="histLife"></canvas></div>
       </div>
-      <div class="card" data-tor>
+      <div class="card ai-na" data-tor title="Dissipation mode isn't determined for automated tracks">
         <h2>Supercell dissipation mode</h2>
         <p class="hint">Supercell count by how the storm ended</p>
         <div class="chart-box"><canvas id="barEnd"></canvas></div>
