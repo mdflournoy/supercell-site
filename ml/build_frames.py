@@ -241,6 +241,9 @@ def main() -> None:
                 done.append(f.result())
             except Exception as e:  # noqa: BLE001
                 errors.append(f"{futs[f]['key_az02']}: {e!r}")
+            n = len(done) + len(errors)
+            if n % 25 == 0 or n == len(frames):
+                print(f"frames: {n}/{len(frames)} downloaded ({len(errors)} failed)", flush=True)
     meta = pd.DataFrame(frames).merge(pd.DataFrame(done), on="t", how="inner").sort_values("t")
     meta["time_utc"] = pd.to_datetime(meta["t"], unit="s", utc=True)
     meta.to_csv(out_dir / "frames.csv", index=False)

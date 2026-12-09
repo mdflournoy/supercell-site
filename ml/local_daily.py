@@ -73,13 +73,25 @@ def status(day, *args):
     subprocess.run([PY, str(ROOT / "ml/auto_status.py"), "--day", day, *args], cwd=ROOT)
 
 
-def run(cmd, env=None, cwd=None):
-    r = subprocess.run(cmd, env=env, cwd=cwd, capture_output=True, text=True)
-    if r.returncode:
-        why = f"killed by signal {-r.returncode}" if r.returncode < 0 else f"exit code {r.returncode}"
-        raise RuntimeError(f"{' '.join(map(str, cmd[1:2]))} failed ({why})\n--- output ---\n{r.stdout[-4000:]}\n"
-                           f"--- errors ---\n{r.stderr[-6000:]}")
-    return r.stdout
+def run(cmd, env=None, cwd=None, stream=False):
+    """Run a step; with stream=True its output goes to the log as it comes (long steps), else it is kept quiet."""
+    if stream:
+        p = subprocess.Popen(cmd, env=env, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        tail = []
+        for line in p.stdout:
+            tail = (tail + [line])[-80:]
+            if not line.lstrip().startswith(('"', "{", "}", "[", "]")):   # skip the JSON summary at the end
+                log("   ", line.rstrip())
+        rc = p.wait()
+        out, err = "".join(tail), ""
+    else:
+        r = subprocess.run(cmd, env=env, cwd=cwd, capture_output=True, text=True)
+        rc, out, err = r.returncode, r.stdout, r.stderr
+    if rc:
+        why = f"killed by signal {-rc}" if rc < 0 else f"exit code {rc}"
+        raise RuntimeError(f"{' '.join(map(str, cmd[1:2]))} failed ({why})\n--- output ---\n{out[-4000:]}\n"
+                           f"--- errors ---\n{err[-6000:]}")
+    return out
 
 
 def pick_days(req, done):
@@ -102,20 +114,22 @@ def detect_area(day, job, work, out, model, cores, threads):
     e = (datetime.strptime(day, "%Y%m%d") + timedelta(days=1)).strftime("%Y-%m-%dT12:00")
     t0 = time.time()
     run([PY, ROOT / "ml/build_frames.py", "--file", day, "--start", s, "--end", e, "--out", a / "frames",
-         "--workers", str(min(48, cores))], env=env, cwd=ROOT)
+         "--workers", str(min(48, cores))], env=env, cwd=ROOT, stream=True)
     tar = a / f"{day}.tar"
     with tarfile.open(tar, "w") as tf:
         tf.add(a / "frames" / day, arcname=day)
-    log(f"{day} area {job['job']}: frames in {(time.time() - t0) / 60:.1f} min")
+    log(f"{day} area {job['job']}: frames in {(time.time() - t0) / 60:.1f} min; detection next")
     t0 = time.time()
     n = max(1, cores // threads)
     parts = a / "parts"
+    log(f"{day} area {job['job']}: detection on {n} processes x {threads} threads ...")
     with cf.ThreadPoolExecutor(n) as ex:
         futs = [ex.submit(run, [PY, ROOT / "ml/detect.py", "--tar", tar, "--extracted", a / "frames" / day,
                                 "--model", model, "--out", parts, "--part", f"{i}/{n}", "--threads", str(threads)],
                           env, ROOT) for i in range(n)]
-        for f in cf.as_completed(futs):
+        for k, f in enumerate(cf.as_completed(futs), 1):
             f.result()
+            log(f"{day} area {job['job']}: detection part {k}/{n} finished ({(time.time() - t0) / 60:.1f} min)")
     log(f"{day} area {job['job']}: detection on {n} processes x {threads} threads in {(time.time() - t0) / 60:.1f} min")
     run([PY, ROOT / "ml/detect.py", "--tar", tar, "--extracted", a / "frames" / day, "--merge", parts, "--out", a / "det"],
         env=env, cwd=ROOT)
@@ -190,6 +204,7 @@ def main() -> None:
         shutil.rmtree(out, ignore_errors=True)
         work = out / "work"
         run([PY, ROOT / "ml/auto_area.py", "--day", day, "--out", work], cwd=ROOT)
+        log(f"{day}: outlook area done; jobs: {(work / 'jobs.json').read_text() if (work / 'jobs.json').exists() else '[]'}")
         info = json.loads((work / "outlook.json").read_text()) if (work / "outlook.json").exists() else {}
         if info.get("status") not in ("ok", "no_tstm"):
             log(f"{day}: no outlook yet ({info.get('status')}); left for the next run")
