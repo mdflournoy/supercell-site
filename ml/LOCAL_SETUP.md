@@ -42,8 +42,9 @@ machine is working on. The live note on the AI part of the site shows the machin
        CRON_TZ=UTC
        20 12 * * *  $HOME/supercell-site/ml/local_daily.sh >> $HOME/supercell-auto.log 2>&1
 
-6. Tell Claude it is set up: the 12:20 UTC GitHub schedule then comes out of `auto-tracks.yml`, and 13:20
-   and 14:20 stay as backups.
+6. Done (9 Dec 2026): the 12:20 UTC GitHub schedule is out of `auto-tracks.yml`; 13:20 and 14:20 stay as
+   backups. Tested: Dec 6 (20 M grid points) took 1.6 min to download and 17.6 min to detect on 64 cores
+   (`--threads 1`; 16 x 4 threads was ~30 min).
 
 ## Options
 
