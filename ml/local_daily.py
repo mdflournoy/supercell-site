@@ -195,7 +195,12 @@ def main() -> None:
     model = scratch / "mesonet.pt"
     if days and not model.exists():
         scratch.mkdir(parents=True, exist_ok=True)
-        urllib.request.urlretrieve(f"https://github.com/{REPO}/releases/download/ml-model-v1/mesonet.pt", model)
+        log("downloading the model (mesonet.pt, 3.6 MB) ...")
+        with urllib.request.urlopen(f"https://github.com/{REPO}/releases/download/ml-model-v1/mesonet.pt", timeout=120) as r:
+            tmp = model.with_suffix(".part")
+            tmp.write_bytes(r.read())
+            tmp.rename(model)
+        log("model downloaded")
     week = (datetime.now(timezone.utc) - timedelta(days=8)).strftime("%Y%m%d")
     for old in scratch.glob("20[0-9]*") if scratch.exists() else []:   # frames are a few GB a day
         if old.is_dir() and old.name < week and old.name not in days:
@@ -204,6 +209,7 @@ def main() -> None:
         out = scratch / day
         shutil.rmtree(out, ignore_errors=True)
         work = out / "work"
+        log(f"{day}: fetching the SPC 1300Z outlook and building the area ...")
         run([PY, ROOT / "ml/auto_area.py", "--day", day, "--out", work], cwd=ROOT)
         log(f"{day}: outlook area done; jobs: {(work / 'jobs.json').read_text() if (work / 'jobs.json').exists() else '[]'}")
         info = json.loads((work / "outlook.json").read_text()) if (work / "outlook.json").exists() else {}
