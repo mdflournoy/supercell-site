@@ -76,7 +76,9 @@ def status(day, *args):
 def run(cmd, env=None, cwd=None):
     r = subprocess.run(cmd, env=env, cwd=cwd, capture_output=True, text=True)
     if r.returncode:
-        raise RuntimeError(f"{' '.join(map(str, cmd[:3]))} failed:\n{r.stdout[-2000:]}\n{r.stderr[-3000:]}")
+        why = f"killed by signal {-r.returncode}" if r.returncode < 0 else f"exit code {r.returncode}"
+        raise RuntimeError(f"{' '.join(map(str, cmd[1:2]))} failed ({why})\n--- output ---\n{r.stdout[-4000:]}\n"
+                           f"--- errors ---\n{r.stderr[-6000:]}")
     return r.stdout
 
 
