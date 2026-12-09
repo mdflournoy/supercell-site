@@ -1,9 +1,25 @@
 #!/usr/bin/env bash
 # Daily automated-track run on the work machine (cron at 12:20 UTC); see ml/local_daily.py and ml/LOCAL_SETUP.md.
-# Uses the conda environment "supercell-site" (or $SUPERCELL_ENV) (ml/environment-local.yml).
+# Runs the Python of the conda environment "supercell-site" (ml/environment-local.yml) directly, so it works
+# from cron and from any shell, with or without an environment active. To point it elsewhere:
+#   echo /path/to/env/bin/python > ~/.supercell_python      (or set SUPERCELL_PYTHON)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source "$(conda info --base)/etc/profile.d/conda.sh"
-conda activate "${SUPERCELL_ENV:-supercell-site}"
+ENV_NAME="${SUPERCELL_ENV:-supercell-site}"
+PY="${SUPERCELL_PYTHON:-}"
+[ -z "$PY" ] && [ -s "$HOME/.supercell_python" ] && PY="$(head -1 "$HOME/.supercell_python")"
+if [ -z "$PY" ] && [ "$(basename "${CONDA_PREFIX:-}")" = "$ENV_NAME" ]; then PY="$CONDA_PREFIX/bin/python"; fi
+if [ -z "$PY" ]; then
+  for c in "$HOME"/.conda/envs/"$ENV_NAME" "$HOME"/.conda/envs/*/envs/"$ENV_NAME" \
+           "$HOME"/{miniconda3,anaconda3,miniforge3,mambaforge}/envs/"$ENV_NAME"; do
+    if [ -x "$c/bin/python" ]; then PY="$c/bin/python"; break; fi
+  done
+fi
+if [ -z "$PY" ] || [ ! -x "$PY" ]; then
+  echo "can't find the $ENV_NAME environment's python; put its path in ~/.supercell_python" >&2
+  exit 1
+fi
+# the environment's own libraries (eccodes for pygrib) and tools first
+export PATH="$(dirname "$PY"):$PATH"
 # one run at a time: a run still going (e.g. a long catch-up) makes a new one exit
-exec flock -n /tmp/supercell-auto.lock python ml/local_daily.py "$@"
+exec flock -n /tmp/supercell-auto.lock "$PY" ml/local_daily.py "$@"
