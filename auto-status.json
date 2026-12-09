@@ -1,14 +1,12 @@
 {
- "day": "20261207",
- "run_id": "48063022220",
- "started": "2026-12-08T12:46:05Z",
- "updated": "2026-12-08T13:18:36Z",
- "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/48063022220",
- "stage": "done",
- "message": "Published; radar loop follows in about 20 minutes",
+ "day": "20261208",
+ "run_id": "48193256726",
+ "started": "2026-12-09T00:08:35Z",
  "areas": {
-  "0": "done"
+  "0": "queued"
  },
- "published": "2026-12-08T13:18:36Z",
- "result": "3 supercells, 3 mesocyclones"
+ "updated": "2026-12-09T00:08:35Z",
+ "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/48193256726",
+ "stage": "model",
+ "message": "Running MesoNet v2 on 1 area of the 1300Z thunder outlook (highest risk TSTM, 4 M grid points, 1 detection machines)"
 }
