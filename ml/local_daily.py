@@ -179,6 +179,10 @@ def main() -> None:
     if days and not model.exists():
         scratch.mkdir(parents=True, exist_ok=True)
         urllib.request.urlretrieve(f"https://github.com/{REPO}/releases/download/ml-model-v1/mesonet.pt", model)
+    week = (datetime.now(timezone.utc) - timedelta(days=8)).strftime("%Y%m%d")
+    for old in scratch.glob("20[0-9]*") if scratch.exists() else []:   # frames are a few GB a day
+        if old.is_dir() and old.name < week and old.name not in days:
+            shutil.rmtree(old, ignore_errors=True)
     for day in days:
         out = scratch / day
         shutil.rmtree(out, ignore_errors=True)

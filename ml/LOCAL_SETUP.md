@@ -51,5 +51,6 @@ machine is working on. The live note on the AI part of the site shows the machin
 - `--cores N` (default: all) and `--threads N` (torch threads per detection process, default 4; the day's
   frames are split over cores/threads processes).
 - `--dry-run` runs the model and sends nothing.
-- Work files: `~/supercell-auto-work/<day>/` (frames are a few GB per day; delete old days as you like).
+- Work files: `~/supercell-auto-work/<day>/` (frames are a few GB per day; days older than a week are
+  deleted automatically).
 - A run still going when the next starts makes the new one exit (`flock`).
