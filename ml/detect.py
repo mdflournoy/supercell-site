@@ -59,9 +59,10 @@ def main() -> None:
     ap.add_argument("--out", default="detections")
     ap.add_argument("--min-score", type=float, default=0.05)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--extracted", default=None, help="frames already extracted from --tar (parallel parts on one machine)")
     a = ap.parse_args()
     torch.set_num_threads(a.threads)
-    day = Day(extract(Path(a.tar), Path("work-detect")))
+    day = Day(Path(a.extracted)) if a.extracted else Day(extract(Path(a.tar), Path("work-detect")))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     cols = ["frame", "t", "method", "row", "col", "lat", "lon", "score", "in_se"]

@@ -1,0 +1,18 @@
+# conda env create -f ml/environment-local.yml   (CPU-only; for ml/local_daily.py on the work machine)
+name: supercell
+channels: [pytorch, conda-forge]
+dependencies:
+  - python=3.12
+  - numpy
+  - pandas
+  - requests
+  - pygrib
+  - matplotlib
+  - shapely
+  - pyproj
+  - pyshp
+  - scipy
+  - pip
+  - pip:
+      - --index-url https://download.pytorch.org/whl/cpu
+      - torch

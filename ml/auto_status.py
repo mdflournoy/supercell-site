@@ -16,7 +16,8 @@ import argparse
 import base64
 import json
 import os
-import subprocess
+import urllib.error
+import urllib.request
 import time
 from datetime import datetime, timezone
 
@@ -25,15 +26,41 @@ BRANCH = "status"
 PATH = "auto-status.json"
 
 
-def gh(*args, input_=None):
-    return subprocess.run(["gh", "api", *args], input=input_, capture_output=True, text=True)
+API = "https://api.github.com"
+
+
+def gh(path, method="GET", body=None):
+    """GitHub REST call with GH_TOKEN / GITHUB_TOKEN; returns (ok, json-or-error-text)."""
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    req = urllib.request.Request(f"{API}/{path}", method=method, data=None if body is None else json.dumps(body).encode(),
+                                 headers={"Accept": "application/vnd.github+json", "User-Agent": "supercell-site",
+                                          **({"Authorization": f"Bearer {token}"} if token else {})})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return True, json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        return False, f"{e.code} {e.read()[:200]!r}"
+    except Exception as e:  # noqa: BLE001
+        return False, str(e)
 
 
 def ensure_branch():
-    if gh(f"repos/{REPO}/branches/{BRANCH}").returncode == 0:
+    if gh(f"repos/{REPO}/branches/{BRANCH}")[0]:
         return
-    sha = json.loads(gh(f"repos/{REPO}/git/ref/heads/main").stdout)["object"]["sha"]
-    gh(f"repos/{REPO}/git/refs", "-X", "POST", "-f", f"ref=refs/heads/{BRANCH}", "-f", f"sha={sha}")
+    ok, ref = gh(f"repos/{REPO}/git/ref/heads/main")
+    if ok:
+        gh(f"repos/{REPO}/git/refs", "POST", {"ref": f"refs/heads/{BRANCH}", "sha": ref["object"]["sha"]})
+
+
+def read():
+    """(current record, its blob sha) of auto-status.json, ({}, None) if absent."""
+    ok, j = gh(f"repos/{REPO}/contents/{PATH}?ref={BRANCH}")
+    if not ok:
+        return {}, None
+    try:
+        return json.loads(base64.b64decode(j["content"]).decode()), j["sha"]
+    except Exception:  # noqa: BLE001
+        return {}, j.get("sha")
 
 
 def main() -> None:
@@ -49,17 +76,9 @@ def main() -> None:
     a = ap.parse_args()
     ensure_branch()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    run = os.environ.get("GITHUB_RUN_ID")
+    run = os.environ.get("GITHUB_RUN_ID") or os.environ.get("STATUS_RUN_ID")
     for attempt in range(6):
-        r = gh(f"repos/{REPO}/contents/{PATH}?ref={BRANCH}")
-        cur, sha = {}, None
-        if r.returncode == 0:
-            j = json.loads(r.stdout)
-            sha = j["sha"]
-            try:
-                cur = json.loads(base64.b64decode(j["content"]).decode())
-            except Exception:  # noqa: BLE001
-                cur = {}
+        cur, sha = read()
         if a.only_if_same_day and cur.get("day") != a.day:
             print("status: record is for", cur.get("day"), "- left alone")
             return
@@ -67,7 +86,7 @@ def main() -> None:
             cur = {"day": a.day, "run_id": run, "started": now, "areas": {}}
         cur.setdefault("areas", {})
         cur.update(day=a.day, run_id=run, updated=now,
-                   run_url=f"https://github.com/{REPO}/actions/runs/{run}" if run else None)
+                   run_url=(os.environ.get("STATUS_RUN_URL") or (f"https://github.com/{REPO}/actions/runs/{run}" if run else None)))
         if a.stage:
             cur["stage"] = a.stage
         if a.message is not None:
@@ -92,12 +111,12 @@ def main() -> None:
                 "content": base64.b64encode((json.dumps(cur, indent=1) + "\n").encode()).decode()}
         if sha:
             body["sha"] = sha
-        w = gh(f"repos/{REPO}/contents/{PATH}", "-X", "PUT", "--input", "-", input_=json.dumps(body))
-        if w.returncode == 0:
+        ok, err = gh(f"repos/{REPO}/contents/{PATH}", "PUT", body)
+        if ok:
             print("status:", json.dumps({k: cur.get(k) for k in ("day", "stage", "message", "areas")}))
             return
         time.sleep(2 + 2 * attempt)
-    print("status: could not write (", w.stderr.strip()[:200], ")")   # never fail the run over the status note
+    print("status: could not write (", str(err)[:200], ")")   # never fail the run over the status note
 
 
 if __name__ == "__main__":

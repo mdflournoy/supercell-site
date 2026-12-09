@@ -10,17 +10,23 @@ name: Automated tracks (12Z)
 #
 # Days missed in the last week (failed runs) are caught up, up to MAX_DAYS per run. "Run workflow" with a
 # day (YYYYMMDD) processes that day again.
+#
+# Normally the model runs on Matt's many-core work machine at 12:20 UTC (ml/local_daily.py, cron), which puts
+# its output on the "auto-local" release and starts this workflow with local_day: then only the publishing
+# part runs here. The scheduled runs below are backups for when that machine did not deliver.
 on:
   schedule:
-    # 12:20 UTC, with backups at 13:20 and 14:20 (GitHub can delay or drop scheduled runs); a backup that finds
-    # the day already done does nothing
-    - cron: "20 12 * * *"
+    # backups for the work machine's 12:20 UTC run (ml/local_daily.py): a backup that finds the day done, or
+    # in progress on the work machine (live status updated in the last 2 h), does nothing
     - cron: "20 13 * * *"
     - cron: "20 14 * * *"
   workflow_dispatch:
     inputs:
       day:
         description: "Day to (re)process, YYYYMMDD (blank = yesterday + catch-up)"
+        default: ""
+      local_day:
+        description: "Publish a day whose model output the work machine put on the auto-local release (YYYYMMDD)"
         default: ""
       reuse_run:
         description: "Publish the tracks of an earlier run (its run id) instead of running the model again"
@@ -68,14 +74,22 @@ jobs:
       - run: pip install requests shapely pyproj pyshp
       - id: p
         run: |
-          python3 - "${{ inputs.day }}" "${{ inputs.reuse_run }}" <<'EOF'
-          import json, os, subprocess, sys
+          python3 - "${{ inputs.day }}" "${{ inputs.reuse_run }}" "${{ inputs.local_day }}" <<'EOF'
+          import json, os, subprocess, sys, tarfile, urllib.request
           from datetime import datetime, timedelta, timezone
           from pathlib import Path
           req = (sys.argv[1] or "").strip()
           reuse = (sys.argv[2] or "").strip()
+          local = (sys.argv[3] or "").strip()
           done = json.loads(Path("auto/days.json").read_text()) if Path("auto/days.json").exists() else {}
-          if req:
+          if local:
+              # the work machine already ran the model: its package has auto-work/<day> and pred/<day>
+              subprocess.run(["gh", "release", "download", "auto-local", "-R", os.environ["GITHUB_REPOSITORY"],
+                              "-p", f"auto-{local}.tar.gz", "--clobber"], check=True)
+              with tarfile.open(f"auto-{local}.tar.gz") as tf:
+                  tf.extractall(".", filter="data")
+              days = [local]
+          elif req:
               days = [req]
           else:
               # only finished convective days: day D runs 12Z D to 12Z D+1, so it is ready from 12:15Z on D+1
@@ -84,17 +98,26 @@ jobs:
               ready = (now - timedelta(hours=12, minutes=15)).date() - timedelta(days=1)   # latest day whose 12Z end has passed
               cand = [(ready - timedelta(n)).strftime("%Y%m%d") for n in range(6, -1, -1)]
               days = [d for d in cand if d >= os.environ["FIRST_DAY"] and d not in done][-int(os.environ["MAX_DAYS"]):]
+              # a day the work machine is on right now (live status, updated in the last 2 h) is left to it
+              sys.path.insert(0, "ml")
+              from auto_status import read
+              st, _ = read()
+              if st.get("day") in days and st.get("stage") not in ("done", "failed") and st.get("updated") and \
+                      now - datetime.fromisoformat(st["updated"].replace("Z", "+00:00")) < timedelta(hours=2):
+                  print(f"{st['day']} is in progress elsewhere ({st.get('run_id')}, {st.get('stage')}); skipped")
+                  days.remove(st["day"])
           runs, ok_days = [], []
           for d in days:
-              r = subprocess.run([sys.executable, "ml/auto_area.py", "--day", d, "--out", f"auto-work/{d}"], capture_output=True, text=True)
-              print(r.stdout, r.stderr)
+              if not local:
+                  r = subprocess.run([sys.executable, "ml/auto_area.py", "--day", d, "--out", f"auto-work/{d}"], capture_output=True, text=True)
+                  print(r.stdout, r.stderr)
               info = json.loads(Path(f"auto-work/{d}/outlook.json").read_text()) if Path(f"auto-work/{d}/outlook.json").exists() else {}
               if info.get("status") in ("ok", "no_tstm", "no_mrgl"):
                   ok_days.append(d)
               for j in json.loads(Path(f"auto-work/{d}/jobs.json").read_text()) if Path(f"auto-work/{d}/jobs.json").exists() else []:
                   runs.append({"day": d, **j})
-          if reuse:
-              runs = []   # the tracks come from the earlier run's artifacts
+          if reuse or local:
+              runs = []   # the tracks come from the earlier run's artifacts / the work machine
           parts = [{"day": r["day"], "job": r["job"], "box": r["box"], "part": i, "parts": r["parts"]}
                    for r in runs for i in range(r["parts"])]
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
@@ -103,7 +126,7 @@ jobs:
               f.write(f"days={json.dumps(ok_days)}\n")
           print("days:", ok_days, "runs:", runs, "detection machines:", len(parts))
           # live status note (AI part of the site): the most recent day of this run
-          if ok_days and os.environ.get("DRY") != "true":
+          if ok_days and os.environ.get("DRY") != "true" and not local:
               d = ok_days[-1]
               mine = [r for r in runs if r["day"] == d]
               info = json.loads(Path(f"auto-work/{d}/outlook.json").read_text())
@@ -255,6 +278,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: "pred-*", path: pred-art }
         continue-on-error: true
+      - name: Tracks from the work machine (auto-local release)
+        if: ${{ inputs.local_day != '' }}
+        run: |
+          D=${{ inputs.local_day }}
+          gh release download auto-local -R ${{ github.repository }} -p "auto-$D.tar.gz" --clobber
+          mkdir -p x && tar -xzf auto-$D.tar.gz -C x
+          mkdir -p pred-art/pred-$D-local && cp -r x/pred/$D/* pred-art/pred-$D-local/ 2>/dev/null || true
+          ls -R pred-art | head
       - name: Tracks of an earlier run
         if: ${{ inputs.reuse_run != '' }}
         uses: actions/download-artifact@v4

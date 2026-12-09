@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""The daily automated-track run on a many-core Linux machine (instead of GitHub's runners).
+
+Does the model part of .github/workflows/auto-tracks.yml on this machine, all cores at once, then hands the
+tracks to GitHub, which adds the HRRR environments, NWS warnings and radar loops and publishes the site:
+
+  1. picks the finished 12Z-12Z days not yet on the site (yesterday, plus catch-up of the past week, <= 3)
+  2. ml/auto_area.py: SPC 1300Z Day 1 general-thunder area + 100 km
+  3. per area: ml/build_frames.py (MRMS download), ml/detect.py in --part i/n pieces run side by side,
+     --merge, ml/predict_day.py --restrict
+  4. packs auto-work/<day> + pred/<day> as auto-<day>.tar.gz on the "auto-local" release and starts
+     auto-tracks.yml with local_day=<day> (publish only)
+
+Run from a clone of the repository, once a day at 12:20 UTC (cron), e.g.:
+
+  CRON_TZ=UTC
+  20 12 * * *  cd $HOME/supercell-site && ./ml/local_daily.sh >> $HOME/supercell-auto.log 2>&1
+
+Needs GH_TOKEN (a fine-grained token for this repository with Contents and Actions: read and write) in the
+environment or in ~/.supercell_token. Options: --day YYYYMMDD (redo one day), --dry-run (model only, nothing
+sent to GitHub), --cores N, --threads N (torch threads per detection process).
+"""
+from __future__ import annotations
+
+import argparse
+import concurrent.futures as cf
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = os.environ.get("GITHUB_REPOSITORY", "mdflournoy/supercell-site")
+FIRST_DAY, MAX_DAYS = "20261205", 3
+RELEASE = "auto-local"
+PY = sys.executable
+
+
+def log(*a):
+    print(datetime.now(timezone.utc).strftime("%H:%M:%SZ"), *a, flush=True)
+
+
+def token():
+    t = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    f = Path.home() / ".supercell_token"
+    if not t and f.exists():
+        t = f.read_text().strip()
+    if t:
+        os.environ["GH_TOKEN"] = t
+    return t
+
+
+def api(path, method="GET", body=None, data=None, ctype=None, host="https://api.github.com"):
+    req = urllib.request.Request(path if path.startswith("http") else f"{host}/{path}", method=method,
+                                 data=data if data is not None else (None if body is None else json.dumps(body).encode()),
+                                 headers={"Accept": "application/vnd.github+json", "User-Agent": "supercell-site",
+                                          "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                                          **({"Content-Type": ctype} if ctype else {})})
+    with urllib.request.urlopen(req, timeout=600) as r:
+        raw = r.read()
+        return json.loads(raw) if raw else {}
+
+
+def status(day, *args):
+    subprocess.run([PY, str(ROOT / "ml/auto_status.py"), "--day", day, *args], cwd=ROOT)
+
+
+def run(cmd, env=None, cwd=None):
+    r = subprocess.run(cmd, env=env, cwd=cwd, capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(f"{' '.join(map(str, cmd[:3]))} failed:\n{r.stdout[-2000:]}\n{r.stderr[-3000:]}")
+    return r.stdout
+
+
+def pick_days(req, done):
+    if req:
+        return [req]
+    now = datetime.now(timezone.utc)
+    ready = (now - timedelta(hours=12, minutes=15)).date() - timedelta(days=1)   # latest day whose 12Z end has passed
+    cand = [(ready - timedelta(n)).strftime("%Y%m%d") for n in range(6, -1, -1)]
+    return [d for d in cand if d >= FIRST_DAY and d not in done][-MAX_DAYS:]
+
+
+def detect_area(day, job, work, out, model, cores, threads):
+    """Frames, detection in parallel pieces, tracking for one area; returns the pred folder."""
+    env = {**os.environ, "ML_BOX": job["box"], "ML_REGION": str(work / job["region"]),
+           "OMP_NUM_THREADS": str(threads), "MKL_NUM_THREADS": str(threads)}
+    a = out / f"a{job['job']}"
+    shutil.rmtree(a, ignore_errors=True)
+    (a / "frames").mkdir(parents=True)
+    s = f"{day[:4]}-{day[4:6]}-{day[6:]}T12:00"
+    e = (datetime.strptime(day, "%Y%m%d") + timedelta(days=1)).strftime("%Y-%m-%dT12:00")
+    t0 = time.time()
+    run([PY, ROOT / "ml/build_frames.py", "--file", day, "--start", s, "--end", e, "--out", a / "frames",
+         "--workers", str(min(48, cores))], env=env, cwd=ROOT)
+    tar = a / f"{day}.tar"
+    with tarfile.open(tar, "w") as tf:
+        tf.add(a / "frames" / day, arcname=day)
+    log(f"{day} area {job['job']}: frames in {(time.time() - t0) / 60:.1f} min")
+    t0 = time.time()
+    n = max(1, cores // threads)
+    parts = a / "parts"
+    with cf.ThreadPoolExecutor(n) as ex:
+        futs = [ex.submit(run, [PY, ROOT / "ml/detect.py", "--tar", tar, "--extracted", a / "frames" / day,
+                                "--model", model, "--out", parts, "--part", f"{i}/{n}", "--threads", str(threads)],
+                          env, ROOT) for i in range(n)]
+        for f in cf.as_completed(futs):
+            f.result()
+    log(f"{day} area {job['job']}: detection on {n} processes x {threads} threads in {(time.time() - t0) / 60:.1f} min")
+    run([PY, ROOT / "ml/detect.py", "--tar", tar, "--extracted", a / "frames" / day, "--merge", parts, "--out", a / "det"],
+        env=env, cwd=ROOT)
+    pred = out / "pred" / f"a{job['job']}"
+    run([PY, ROOT / "ml/predict_day.py", "--day", day, "--det", a / "det", "--frames", a / "frames" / day,
+         "--out", pred, "--restrict"], env=env, cwd=ROOT)
+    return pred
+
+
+def upload(day, work, pred):
+    """auto-<day>.tar.gz (auto-work/<day>, pred/<day>) on the auto-local release, replacing an older one."""
+    pkg = Path(f"/tmp/auto-{day}.tar.gz")
+    with tarfile.open(pkg, "w:gz") as tf:
+        tf.add(work, arcname=f"auto-work/{day}")
+        tf.add(pred, arcname=f"pred/{day}")
+    try:
+        rel = api(f"repos/{REPO}/releases/tags/{RELEASE}")
+    except urllib.error.HTTPError:
+        rel = api(f"repos/{REPO}/releases", "POST", {"tag_name": RELEASE, "name": "Automated tracks from the local machine",
+                                                     "body": "Model output of ml/local_daily.py, published by auto-tracks.yml (local_day).",
+                                                     "prerelease": True})
+    for asset in rel.get("assets", []):
+        if asset["name"] == pkg.name:
+            api(f"repos/{REPO}/releases/assets/{asset['id']}", "DELETE")
+    api(f"https://uploads.github.com/repos/{REPO}/releases/{rel['id']}/assets?name={pkg.name}", "POST",
+        data=pkg.read_bytes(), ctype="application/gzip")
+    api(f"repos/{REPO}/actions/workflows/auto-tracks.yml/dispatches", "POST", {"ref": "main", "inputs": {"local_day": day}})
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--day", default="")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--cores", type=int, default=os.cpu_count() or 8)
+    ap.add_argument("--threads", type=int, default=4, help="torch threads per detection process")
+    ap.add_argument("--scratch", default=str(Path.home() / "supercell-auto-work"))
+    a = ap.parse_args()
+    if not a.dry_run and not token():
+        sys.exit("GH_TOKEN not set and ~/.supercell_token missing")
+    if a.dry_run:
+        os.environ.pop("GH_TOKEN", None)
+        os.environ.pop("GITHUB_TOKEN", None)
+    os.environ["STATUS_RUN_ID"] = f"local-{os.uname().nodename}"
+    os.environ["STATUS_RUN_URL"] = ""
+    run(["git", "pull", "-q", "--ff-only"], cwd=ROOT)
+    done = json.loads((ROOT / "auto/days.json").read_text()) if (ROOT / "auto/days.json").exists() else {}
+    days = pick_days(a.day, done)
+    log("days:", days or "none to do")
+    scratch = Path(a.scratch)
+    model = scratch / "mesonet.pt"
+    if days and not model.exists():
+        scratch.mkdir(parents=True, exist_ok=True)
+        urllib.request.urlretrieve(f"https://github.com/{REPO}/releases/download/ml-model-v1/mesonet.pt", model)
+    for day in days:
+        out = scratch / day
+        shutil.rmtree(out, ignore_errors=True)
+        work = out / "work"
+        run([PY, ROOT / "ml/auto_area.py", "--day", day, "--out", work], cwd=ROOT)
+        info = json.loads((work / "outlook.json").read_text()) if (work / "outlook.json").exists() else {}
+        if info.get("status") not in ("ok", "no_tstm"):
+            log(f"{day}: no outlook yet ({info.get('status')}); left for the next run")
+            continue
+        jobs = json.loads((work / "jobs.json").read_text()) if (work / "jobs.json").exists() else []
+        if not a.dry_run:
+            status(day, "--new", "--stage", "model", "--message",
+                   f"Running MesoNet v2 on {a.cores} cores, {len(jobs)} area{'s' if len(jobs) != 1 else ''} of the 1300Z thunder outlook "
+                   f"(highest risk {info.get('max_cat')}, {sum(j['mpix'] for j in jobs):.0f} M grid points)",
+                   *sum((["--area", f"{j['job']}=queued"] for j in jobs), []))
+        try:
+            for j in jobs:
+                if not a.dry_run:
+                    status(day, "--area", f"{j['job']}=running")
+                detect_area(day, j, work, out, model, a.cores, a.threads)
+                if not a.dry_run:
+                    status(day, "--area", f"{j['job']}=done")
+        except Exception as e:  # noqa: BLE001
+            log(f"{day}: FAILED\n{e}")
+            if not a.dry_run:
+                status(day, "--stage", "failed", "--message",
+                       "The run on the work machine failed; GitHub's backup run (13:20 or 14:20 UTC) will try the day")
+            continue
+        for f in sorted((out / "pred").glob("a*/*_tracks.csv")):
+            log(f"{day}: {f.parent.name}: {sum(1 for _ in open(f)) - 1} track rows")
+        if a.dry_run:
+            log(f"{day}: dry run, nothing sent ({out})")
+            continue
+        status(day, "--stage", "publishing", "--message", "Model finished; GitHub is computing environments and warnings")
+        upload(day, work, out / "pred")
+        log(f"{day}: handed to GitHub for publishing")
+
+
+if __name__ == "__main__":
+    main()
