@@ -118,7 +118,8 @@ def detect_area(day, job, work, out, model, cores, threads):
     tar = a / f"{day}.tar"
     with tarfile.open(tar, "w") as tf:
         tf.add(a / "frames" / day, arcname=day)
-    log(f"{day} area {job['job']}: frames in {(time.time() - t0) / 60:.1f} min; detection next")
+    free = shutil.disk_usage(a).free / 1e9
+    log(f"{day} area {job['job']}: frames in {(time.time() - t0) / 60:.1f} min; {free:.0f} GB free on disk; detection next")
     t0 = time.time()
     n = max(1, cores // threads)
     parts = a / "parts"
@@ -127,9 +128,17 @@ def detect_area(day, job, work, out, model, cores, threads):
         futs = [ex.submit(run, [PY, ROOT / "ml/detect.py", "--tar", tar, "--extracted", a / "frames" / day,
                                 "--model", model, "--out", parts, "--part", f"{i}/{n}", "--threads", str(threads)],
                           env, ROOT) for i in range(n)]
+        errs = []
         for k, f in enumerate(cf.as_completed(futs), 1):
-            f.result()
-            log(f"{day} area {job['job']}: detection part {k}/{n} finished ({(time.time() - t0) / 60:.1f} min)")
+            try:
+                tail = f.result().strip().splitlines()
+                log(f"{day} area {job['job']}: detection part {k}/{n} finished ({(time.time() - t0) / 60:.1f} min)"
+                    + (f" -- {tail[-1]}" if tail else ""))
+            except Exception as e:  # noqa: BLE001  (reported now, not after the other parts)
+                errs.append(e)
+                log(f"{day} area {job['job']}: a detection part FAILED:\n{e}")
+        if errs:
+            raise errs[0]
     log(f"{day} area {job['job']}: detection on {n} processes x {threads} threads in {(time.time() - t0) / 60:.1f} min")
     run([PY, ROOT / "ml/detect.py", "--tar", tar, "--extracted", a / "frames" / day, "--merge", parts, "--out", a / "det"],
         env=env, cwd=ROOT)

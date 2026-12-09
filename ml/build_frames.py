@@ -148,7 +148,10 @@ def build_frame(fr: dict, out_dir: Path) -> dict:
     az36, f2 = q_az(fetch_box(fr["key_az36"], DX_AZ))
     ref = q_ref(fetch_box(fr["key_ref"], DX_REF))
     name = datetime.fromtimestamp(fr["t"], timezone.utc).strftime("%Y%m%d-%H%M%S")
-    np.savez_compressed(out_dir / "frames" / f"{name}.npz", az02=az02, az36=az36, ref=ref)
+    # written under a temporary name and renamed: a half-written frame (killed run, full disk) is never left behind
+    tmp = out_dir / "frames" / f".{name}.{os.getpid()}.npz"
+    np.savez_compressed(tmp, az02=az02, az36=az36, ref=ref)
+    os.replace(tmp, out_dir / "frames" / f"{name}.npz")
     return {"t": fr["t"], "name": name, "secs": round(time.time() - t0, 1), "nonint": max(f1, f2),
             "az36_valid": float((az36 != -128).mean()), "ref_valid": float((ref > 0).mean())}
 

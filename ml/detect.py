@@ -85,8 +85,14 @@ def main() -> None:
     model.eval()
     rows = []
     t0 = time.time()
+    skipped = []
     for fi in range(f0, f1):
-        az, ref = stack_raw(day, fi)
+        try:
+            az, ref = stack_raw(day, fi)
+        except (EOFError, OSError, ValueError, KeyError) as e:   # unreadable frame file: skip, don't lose the part
+            skipped.append(day.frames.name.iloc[fi])
+            print(f"skipping frame {fi + 1} ({day.frames.name.iloc[fi]}): {e!r}", flush=True)
+            continue
         prob = predict_full(model, to_input(az, ref, beam))
         name, t = day.frames.name.iloc[fi], int(day.frames.t.iloc[fi])
         for method, pk in (("model", peaks(prob, a.min_score)), ("baseline", baseline_peaks(az[0], ref[0]))):
@@ -99,7 +105,8 @@ def main() -> None:
     det = pd.DataFrame(rows, columns=cols)
     if a.part:
         add_columns(det, day).to_csv(out / f"{day.file}_part{i:02d}.csv.gz", index=False)
-        print(f"part {a.part}: frames {f0}-{f1 - 1}, {len(det)} detections, {(time.time() - t0) / 60:.1f} min")
+        print(f"part {a.part}: frames {f0}-{f1 - 1}, {len(det)} detections, {len(skipped)} unreadable frames skipped, "
+              f"{(time.time() - t0) / 60:.1f} min")
         return
     add_columns(det, day).to_csv(out / f"{day.file}_detections.csv.gz", index=False)  # + dbz5, dbz10
     day.frames[["name", "t"]].to_csv(out / f"{day.file}_frames.csv", index=False)
