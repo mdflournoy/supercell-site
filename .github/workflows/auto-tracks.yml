@@ -12,7 +12,7 @@ name: Automated tracks (12Z)
 # day (YYYYMMDD) processes that day again.
 #
 # Normally the model runs on Matt's many-core work machine at 12:20 UTC (ml/local_daily.py, cron), which puts
-# its output on the "auto-local" release and starts this workflow with local_day: then only the publishing
+# its output on the "auto-local" branch and starts this workflow with local_day: then only the publishing
 # part runs here. The scheduled runs below are backups for when that machine did not deliver.
 on:
   schedule:
@@ -26,7 +26,7 @@ on:
         description: "Day to (re)process, YYYYMMDD (blank = yesterday + catch-up)"
         default: ""
       local_day:
-        description: "Publish a day whose model output the work machine put on the auto-local release (YYYYMMDD)"
+        description: "Publish a day whose model output the work machine put on the auto-local branch (YYYYMMDD)"
         default: ""
       reuse_run:
         description: "Publish the tracks of an earlier run (its run id) instead of running the model again"
@@ -84,8 +84,9 @@ jobs:
           done = json.loads(Path("auto/days.json").read_text()) if Path("auto/days.json").exists() else {}
           if local:
               # the work machine already ran the model: its package has auto-work/<day> and pred/<day>
-              subprocess.run(["gh", "release", "download", "auto-local", "-R", os.environ["GITHUB_REPOSITORY"],
-                              "-p", f"auto-{local}.tar.gz", "--clobber"], check=True)
+              subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", "auto-local"], check=True)
+              Path(f"auto-{local}.tar.gz").write_bytes(subprocess.run(["git", "show", f"FETCH_HEAD:auto-{local}.tar.gz"],
+                                                                     check=True, capture_output=True).stdout)
               with tarfile.open(f"auto-{local}.tar.gz") as tf:
                   tf.extractall(".", filter="data")
               days = [local]
@@ -278,11 +279,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: "pred-*", path: pred-art }
         continue-on-error: true
-      - name: Tracks from the work machine (auto-local release)
+      - name: Tracks from the work machine (auto-local branch)
         if: ${{ inputs.local_day != '' }}
         run: |
           D=${{ inputs.local_day }}
-          gh release download auto-local -R ${{ github.repository }} -p "auto-$D.tar.gz" --clobber
+          git fetch -q --depth 1 origin auto-local && git show FETCH_HEAD:auto-$D.tar.gz > auto-$D.tar.gz
           mkdir -p x && tar -xzf auto-$D.tar.gz -C x
           mkdir -p pred-art/pred-$D-local && cp -r x/pred/$D/* pred-art/pred-$D-local/ 2>/dev/null || true
           ls -R pred-art | head

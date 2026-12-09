@@ -8,7 +8,7 @@ tracks to GitHub, which adds the HRRR environments, NWS warnings and radar loops
   2. ml/auto_area.py: SPC 1300Z Day 1 general-thunder area + 100 km
   3. per area: ml/build_frames.py (MRMS download), ml/detect.py in --part i/n pieces run side by side,
      --merge, ml/predict_day.py --restrict
-  4. packs auto-work/<day> + pred/<day> as auto-<day>.tar.gz on the "auto-local" release and starts
+  4. packs auto-work/<day> + pred/<day> as auto-<day>.tar.gz on the repository's "auto-local" branch and starts
      auto-tracks.yml with local_day=<day> (publish only)
 
 Run from a clone of the repository, once a day at 12:20 UTC (cron), e.g.:
@@ -30,6 +30,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -39,7 +40,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REPO = os.environ.get("GITHUB_REPOSITORY", "mdflournoy/supercell-site")
 FIRST_DAY, MAX_DAYS = "20261205", 3
-RELEASE = "auto-local"
+BRANCH = "auto-local"
 PY = sys.executable
 
 
@@ -62,7 +63,7 @@ def api(path, method="GET", body=None, data=None, ctype=None, host="https://api.
                                  data=data if data is not None else (None if body is None else json.dumps(body).encode()),
                                  headers={"Accept": "application/vnd.github+json", "User-Agent": "supercell-site",
                                           "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
-                                          **({"Content-Type": ctype} if ctype else {})})
+                                          "Content-Type": ctype or "application/json"})
     with urllib.request.urlopen(req, timeout=600) as r:
         raw = r.read()
         return json.loads(raw) if raw else {}
@@ -123,22 +124,34 @@ def detect_area(day, job, work, out, model, cores, threads):
 
 
 def upload(day, work, pred):
-    """auto-<day>.tar.gz (auto-work/<day>, pred/<day>) on the auto-local release, replacing an older one."""
-    pkg = Path(f"/tmp/auto-{day}.tar.gz")
-    with tarfile.open(pkg, "w:gz") as tf:
-        tf.add(work, arcname=f"auto-work/{day}")
-        tf.add(pred, arcname=f"pred/{day}")
-    try:
-        rel = api(f"repos/{REPO}/releases/tags/{RELEASE}")
-    except urllib.error.HTTPError:
-        rel = api(f"repos/{REPO}/releases", "POST", {"tag_name": RELEASE, "name": "Automated tracks from the local machine",
-                                                     "body": "Model output of ml/local_daily.py, published by auto-tracks.yml (local_day).",
-                                                     "prerelease": True})
-    for asset in rel.get("assets", []):
-        if asset["name"] == pkg.name:
-            api(f"repos/{REPO}/releases/assets/{asset['id']}", "DELETE")
-    api(f"https://uploads.github.com/repos/{REPO}/releases/{rel['id']}/assets?name={pkg.name}", "POST",
-        data=pkg.read_bytes(), ctype="application/gzip")
+    """auto-<day>.tar.gz (auto-work/<day>, pred/<day>) onto the repository's auto-local branch (packages of the
+    past week only), then start auto-tracks.yml with local_day=<day> to publish it."""
+    pkg = f"auto-{day}.tar.gz"
+    url = f"https://x-access-token:{os.environ['GH_TOKEN']}@github.com/{REPO}.git"
+    with tempfile.TemporaryDirectory() as td:
+        g = lambda *c: run(["git", "-C", td, *c])   # noqa: E731
+        g("init", "-q", "-b", BRANCH)
+        g("config", "user.name", "supercell-auto"); g("config", "user.email", "supercell-auto@users.noreply.github.com")
+        if subprocess.run(["git", "-C", td, "fetch", "-q", "--depth", "1", url, BRANCH], capture_output=True).returncode == 0:
+            g("checkout", "-q", "FETCH_HEAD")
+            g("checkout", "-q", "-B", BRANCH)
+        with tarfile.open(Path(td) / pkg, "w:gz") as tf:
+            tf.add(work, arcname=f"auto-work/{day}")
+            tf.add(pred, arcname=f"pred/{day}")
+        week = (datetime.strptime(day, "%Y%m%d") - timedelta(days=7)).strftime("%Y%m%d")
+        for f in Path(td).glob("auto-*.tar.gz"):
+            if f.name[5:13] < week:
+                f.unlink()
+        (Path(td) / "README.md").write_text("Model output of ml/local_daily.py (the work machine), published by "
+                                             "auto-tracks.yml with local_day. Packages of the past week only.\n")
+        g("add", "-A")
+        g("commit", "-q", "-m", f"auto-local: {day}")
+        for i in range(3):   # another run may have pushed meanwhile
+            if subprocess.run(["git", "-C", td, "push", "-q", url, f"HEAD:{BRANCH}"], capture_output=True).returncode == 0:
+                break
+            g("pull", "-q", "--rebase", url, BRANCH)
+        else:
+            raise RuntimeError("could not push the package to the auto-local branch")
     api(f"repos/{REPO}/actions/workflows/auto-tracks.yml/dispatches", "POST", {"ref": "main", "inputs": {"local_day": day}})
 
 
