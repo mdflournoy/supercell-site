@@ -122,6 +122,22 @@ def detect_area(day, job, work, out, model, cores, threads):
     n = max(1, cores // threads)
     parts = a / "parts"
     log(f"{day} area {job['job']}: detection on {n} processes x {threads} threads ...")
+    nfr = sum(1 for _ in open(a / "frames" / day / "frames.csv")) - 1
+    stop = __import__("threading").Event()
+
+    def progress():   # a line every 2 minutes: frames done over all parts, and an estimate of the time left
+        while not stop.wait(120):
+            got = 0
+            for f in parts.glob(".progress_*"):
+                try:
+                    got += int(f.read_text() or 0)
+                except ValueError:
+                    pass
+            el = (time.time() - t0) / 60
+            left = f", ~{el / got * (nfr - got):.0f} min left" if got else ""
+            log(f"{day} area {job['job']}: detection {got}/{nfr} frames ({el:.0f} min{left})")
+
+    __import__("threading").Thread(target=progress, daemon=True).start()
     with cf.ThreadPoolExecutor(n) as ex:
         futs = [ex.submit(run, [PY, ROOT / "ml/detect.py", "--tar", tar, "--extracted", a / "frames" / day,
                                 "--model", model, "--out", parts, "--part", f"{i}/{n}", "--threads", str(threads)],
@@ -135,6 +151,7 @@ def detect_area(day, job, work, out, model, cores, threads):
             except Exception as e:  # noqa: BLE001  (reported now, not after the other parts)
                 errs.append(e)
                 log(f"{day} area {job['job']}: a detection part FAILED:\n{e}")
+        stop.set()
         if errs:
             raise errs[0]
     log(f"{day} area {job['job']}: detection on {n} processes x {threads} threads in {(time.time() - t0) / 60:.1f} min")

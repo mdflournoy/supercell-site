@@ -86,7 +86,10 @@ def main() -> None:
     rows = []
     t0 = time.time()
     skipped = []
+    prog = out / f".progress_{a.part.replace('/', 'of')}" if a.part else None
     for fi in range(f0, f1):
+        if prog:
+            prog.write_text(str(fi - f0))   # frames done so far (read by ml/local_daily.py for the log)
         try:
             az, ref = stack_raw(day, fi)
         except (EOFError, OSError, ValueError, KeyError) as e:   # unreadable frame file: skip, don't lose the part
@@ -103,6 +106,8 @@ def main() -> None:
         if (fi - f0) % 20 == 0:
             print(f"{day.file}: frame {fi + 1}/{len(day)} ({(time.time() - t0) / (fi - f0 + 1):.1f} s/frame)", flush=True)
     det = pd.DataFrame(rows, columns=cols)
+    if prog:
+        prog.write_text(str(f1 - f0))
     if a.part:
         add_columns(det, day).to_csv(out / f"{day.file}_part{i:02d}.csv.gz", index=False)
         print(f"part {a.part}: frames {f0}-{f1 - 1}, {len(det)} detections, {len(skipped)} unreadable frames skipped, "
