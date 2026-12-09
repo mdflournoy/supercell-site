@@ -265,6 +265,7 @@ def main() -> None:
             log(f"{day}: dry run, nothing sent ({out})")
             continue
         status(day, "--stage", "publishing", "--message", "Model finished; GitHub is computing environments and warnings")
+        (out / "pred").mkdir(parents=True, exist_ok=True)   # a day with no thunder area has no model output
         upload(day, work, out / "pred")
         log(f"{day}: handed to GitHub for publishing")
 
