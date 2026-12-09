@@ -16,8 +16,10 @@ name: Automated tracks (12Z)
 # part runs here. The scheduled runs below are backups for when that machine did not deliver.
 on:
   schedule:
-    # backups for the work machine's 12:20 UTC run (ml/local_daily.py): a backup that finds the day done, or
-    # in progress on the work machine (live status updated in the last 2 h), does nothing
+    # 12:20 UTC stays here until the work machine's cron (ml/local_daily.py) is running; then remove it and keep
+    # 13:20 and 14:20 as backups. A run that finds the day done, or in progress elsewhere (live status updated in
+    # the last 2 h), does nothing.
+    - cron: "20 12 * * *"
     - cron: "20 13 * * *"
     - cron: "20 14 * * *"
   workflow_dispatch:
