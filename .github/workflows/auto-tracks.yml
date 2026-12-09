@@ -322,11 +322,14 @@ jobs:
       - name: SPC 1630Z Day 1 outlooks for every day (spc-cache/ -> site/outlooks.json)
         continue-on-error: true
         run: python scripts/spc_outlook.py --tracks tracks tracks-auto --auto-days auto/days.json --cache spc-cache --out site/outlooks.json
+      - name: SPC preliminary tornado reports for the automated days (spc-reports/)
+        continue-on-error: true
+        run: python scripts/spc_reports.py --auto-days auto/days.json --cache spc-reports
       - name: Save to the repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A tracks-auto auto env-auto-profiles env-auto-params env-cache nws-cache-auto radar-cache spc-cache
+          git add -A tracks-auto auto env-auto-profiles env-auto-params env-cache nws-cache-auto radar-cache spc-cache spc-reports
           if git diff --cached --quiet; then echo "no changes"; else
             git commit -m "Automated tracks: $(echo '${{ needs.plan.outputs.days }}' | tr -d '[]\"')"
             for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 10; done
@@ -334,7 +337,7 @@ jobs:
       - name: Build the automated site files
         run: |
           python scripts/build_data.py --raw tracks-auto --days-meta auto/days.json --env-params env-auto-params \
-            --env-profiles env-auto-profiles --nws-cache nws-cache-auto --out site/data-auto.json
+            --env-profiles env-auto-profiles --nws-cache nws-cache-auto --tor-reports spc-reports --out site/data-auto.json
       - name: Hand-tracked site files, unchanged, from the live site
         run: |
           base=$(gh api repos/${{ github.repository }}/pages --jq .html_url)

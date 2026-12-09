@@ -13,7 +13,8 @@
   --non-before: #86b6ef; --non-between: #2a78d6; --non-after: #104281;   /* nontornadic (categorical slot 1) */
   --tor: #e34948;      /* tornadic (categorical slot 8) */
   --torpath: #0b0b0b;  /* tornado damage path: heavy ink line */
-  --edge: #e00000;     /* automated tracks: start/end likely cut off (outline; not the tornadic color) */
+  --edge: #e00000;     /* automated tracks: start/end likely cut off (dashed outline; not the tornadic color) */
+  --report: #d40000;   /* AI part: SPC preliminary tornado report (upside-down triangle) */
   --accent: #2a78d6;
   --az-nodata: #b9b7b0;
   --w-tor: #d1131b; --w-svr: #e08a00; --w-sps: #a07a3c;   /* NWS warning colors: tornado red, severe orange, statement tan */
@@ -409,12 +410,11 @@ footer a { color: var(--ink-2); }
 .ai-only { display: none !important; }
 body.auto-mode .ai-only { display: inline-flex !important; }
 body.auto-mode .hand-only { display: none !important; }
-body.auto-mode [data-tor], body.auto-mode .tor-na { opacity: 0.35; filter: grayscale(1); cursor: not-allowed; }
-body.auto-mode [data-tor] > *, body.auto-mode .tor-na > * { pointer-events: none; }
-body.auto-mode table.days th:nth-child(3), body.auto-mode table.days td:nth-child(3),
-body.auto-mode table.days th:nth-child(5), body.auto-mode table.days td:nth-child(5),
-body.auto-mode table.days th:nth-child(6), body.auto-mode table.days td:nth-child(6) { opacity: 0.35; }
-.legend .sw.edge { border-color: var(--nontor); box-shadow: 0 -1.5px 0 3.5px color-mix(in srgb, var(--edge) 55%, transparent); margin: 0 4px; }
+/* AI part: tornado information comes from SPC preliminary reports paired with mesocyclones (scripts/build_data.py) */
+.legend .sw.edge { border-color: var(--nontor); outline: 1.5px dashed var(--edge); outline-offset: 2.5px; margin: 0 5px; }
+.legend .sw.report { width: 0; height: 0; border: none; border-left: 6px solid transparent; border-right: 6px solid transparent;
+  border-top: 11px solid var(--report); margin: 0 3px; }
+.tor-report { pointer-events: none; }
 .day-empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1000; pointer-events: none;
   background: var(--surface); color: var(--ink); border: 1px solid var(--ring); border-radius: 10px; box-shadow: var(--shadow);
   padding: 12px 18px; font: 600 15px/1.4 system-ui, sans-serif; text-align: center; max-width: calc(100% - 40px); }

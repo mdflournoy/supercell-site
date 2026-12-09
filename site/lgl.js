@@ -55,7 +55,8 @@
             fc: o.fillColor ?? o.color ?? "#3388ff", fo: o.fillOpacity ?? 0.2 } }]);
         return out;
       }
-      const dash = o.dashArray ? (o.dashArray.startsWith("6") ? 2 : 1) : 0;
+      // 3: dashed, drawn below all other lines (the dashed red edge outline of automated tracks: _under)
+      const dash = o._under ? 3 : o.dashArray ? (o.dashArray.startsWith("6") ? 2 : 1) : 0;
       const line = { ...base, c: o.color ?? "#3388ff", w: o.weight ?? 3, o: o.opacity ?? 1, d: dash };
       // Leaflet accepts one ring ([[lat, lon], ...]) or several ([[[lat, lon], ...], ...]); each ring here is its own part
       const nested = Array.isArray(this.latlngs[0]) && Array.isArray(this.latlngs[0][0]);
@@ -191,9 +192,10 @@
       const st = (k, prop) => ["coalesce", ["feature-state", k], ["get", prop]];
       if (!g.getLayer("lgl-fill")) g.addLayer({ id: "lgl-fill", type: "fill", source: SRC.fill, layout: { "fill-sort-key": ["get", "sort"] },
         paint: { "fill-color": ["get", "fc"], "fill-opacity": st("fo", "fo") } });
-      const lineLayer = (id, filter, dash) => g.getLayer(id) || g.addLayer({ id, type: "line", source: SRC.line, filter,
-        layout: { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "sort"] },
+      const lineLayer = (id, filter, dash, cap = "round") => g.getLayer(id) || g.addLayer({ id, type: "line", source: SRC.line, filter,
+        layout: { "line-cap": cap, "line-join": "round", "line-sort-key": ["get", "sort"] },
         paint: { "line-color": ["get", "c"], "line-width": st("w", "w"), "line-opacity": st("o", "o"), ...(dash ? { "line-dasharray": dash } : {}) } });
+      lineLayer("lgl-line-d3", ["==", ["get", "d"], 3], [0.75, 0.5], "butt");   // under everything else: created first
       lineLayer("lgl-line", ["==", ["get", "d"], 0]);
       lineLayer("lgl-line-d1", ["==", ["get", "d"], 1], [3.3, 2.7]);   // "5 4" at weight 1.5
       lineLayer("lgl-line-d2", ["==", ["get", "d"], 2], [3, 2.5]);     // "6 5" at weight 2

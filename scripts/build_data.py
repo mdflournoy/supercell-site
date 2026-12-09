@@ -107,6 +107,10 @@ def main() -> None:
     ap.add_argument("--env-params", default=None, help="folder of HRRR inflow parameters (env-params/)")
     ap.add_argument("--env-profiles", default=None, help="folder of HRRR inflow soundings (env-profiles/)")
     ap.add_argument("--nws-cache", default=None, help="folder of downloaded NWS warnings/statements (nws-cache/)")
+    ap.add_argument("--tor-reports", default=None, help="automated tracks: spc-reports/ (scripts/spc_reports.py); "
+                    "SPC preliminary tornado reports, each paired with a mesocyclone when one is close enough")
+    ap.add_argument("--tor-km", type=float, default=20.0, help="report-mesocyclone pairing: max distance (km)")
+    ap.add_argument("--tor-min", type=float, default=15.0, help="report-mesocyclone pairing: max time offset (min)")
     ap.add_argument("--days-meta", default=None, help="automated tracks: auto/days.json (adds days with no tracks, "
                     "and each day's status); outputs are then named data-auto.json, env-auto.json, warnings-auto.json")
     a = ap.parse_args()
@@ -395,12 +399,78 @@ def main() -> None:
     if dupes:
         print(f"Merged {dupes} tornado link(s) that were segments of an already-linked tornado")
 
+    # ---- automated tracks: SPC preliminary tornado reports, paired with mesocyclones ----
+    # A report goes with the mesocyclone whose track comes closest to it within +-tor_min minutes of the report
+    # time (track positions interpolated every minute), if that is within tor_km; otherwise it stays unpaired
+    # (e.g. a QLCS tornado) and is only drawn on the map. Each paired report becomes a tornado (EF unknown,
+    # a point in time and space) shared with the hand-made data's tornado structure.
+    reports = []
+    if a.tor_reports:
+        R_KM = 6371.0
+        def km(la1, lo1, la2, lo2):
+            p1, p2 = math.radians(la1), math.radians(la2)
+            dp, dl = p2 - p1, math.radians(lo2 - lo1)
+            return 2 * R_KM * math.asin(math.sqrt(math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2))
+        def near(pts, t, lat, lon):
+            """closest distance (km) and its time offset (min) of a track to (t, lat, lon) within +-tor_min."""
+            best = (None, None)
+            w = a.tor_min * 60
+            for k in range(len(pts)):
+                t0, la0, lo0 = pts[k]
+                seg = [(t0, la0, lo0)]
+                if k + 1 < len(pts):
+                    t1, la1, lo1 = pts[k + 1]
+                    n = max(1, int((t1 - t0) // 60))
+                    seg = [(t0 + (t1 - t0) * i / n, la0 + (la1 - la0) * i / n, lo0 + (lo1 - lo0) * i / n) for i in range(n)]
+                for tt, la, lo in seg:
+                    if abs(tt - t) <= w:
+                        d = km(la, lo, lat, lon)
+                        if best[0] is None or d < best[0]:
+                            best = (d, (tt - t) / 60)
+            return best
+        n_rep = n_pair = 0
+        for ci, c in enumerate(cases):
+            f = Path(a.tor_reports) / f"{c['file'][:8]}_torn.csv"
+            if not f.exists():
+                continue
+            rp = pd.read_csv(f, dtype=str, keep_default_na=False)
+            mis = [mi for si in c["sc"] for mi in supercells[si]["mesos"]]
+            for r in rp.itertuples():
+                t = int(pd.Timestamp(r.time_utc).timestamp())
+                lat, lon = float(r.lat), float(r.lon)
+                where = ", ".join(x for x in (r.location.title(), r.county.title(), r.state) if x)
+                cand = []
+                for mi in mis:
+                    d, dt = near(mesos[mi]["pts"], t, lat, lon)
+                    if d is not None and d <= a.tor_km:
+                        cand.append((d, abs(dt), mi))
+                rec = {"case": ci, "t": t, "lat": round(lat, 4), "lon": round(lon, 4), "where": where,
+                       "text": r.comments[:300], "tor": None}
+                n_rep += 1
+                if cand:
+                    d, dt, mi = min(cand)
+                    ti = len(tornadoes)
+                    seg = {"event": None, "t0": t, "t1": t, "path": [[rec["lat"], rec["lon"]], [rec["lat"], rec["lon"]]],
+                           "ef": "U", "where": where, "len": None, "wid": None}
+                    tornadoes.append({"id": f"spc-{c['file'][:8]}-{len(reports)}", "src": "spc", "ncei": True, "t0": t, "t1": t,
+                                      "ef": "U", "len": None, "wid": None, "inj": 0, "dth": 0, "where": where, "segs": [seg],
+                                      "partial": False, "mesos": [mi], "linked": [], "text": rec["text"],
+                                      "pair_km": round(d, 1), "pair_min": round(dt, 1)})
+                    mesos[mi]["tor"].append(ti)
+                    rec["tor"] = ti
+                    n_pair += 1
+                reports.append(rec)
+        print(f"SPC tornado reports: {n_rep}, paired with a mesocyclone: {n_pair} "
+              f"(within {a.tor_km:g} km and {a.tor_min:g} min)")
+
     out = {
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "cases": cases, "supercells": supercells, "mesos": mesos, "tornadoes": tornadoes,
         "ncei_missing": missing, "problems": problems,
     }
     if days_meta is not None:
+        out["reports"] = reports
+        out["tor_pairing"] = {"km": a.tor_km, "min": a.tor_min} if a.tor_reports else None
         out["auto"] = {"model": "MesoNet v2, traced back to 35 dBZ", "outlook": "SPC 1300Z Day 1, general thunder or greater + 100 km (Marginal or greater before 8 Dec 2026)"}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, separators=(",", ":")))

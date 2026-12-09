@@ -32,10 +32,10 @@
   const AUTO = new URLSearchParams(location.search).has("auto");
   const SFX = AUTO ? "-auto" : "";
   document.body.classList.toggle("auto-mode", AUTO);
-  if (AUTO) { // AI part: tornado paths don't exist for automated tracks (yet)
-    $("showPaths").checked = false; $("showPaths").disabled = true;
-    $("pathsLbl").classList.add("is-off"); $("pathsLbl").title = "Not available for automated tracks (yet)";
-    document.querySelectorAll("[data-tor]").forEach((el) => { el.title = "Not available for automated tracks (yet)"; el.querySelectorAll("select, input, button").forEach((c) => (c.disabled = true)); });
+  if (AUTO) { // AI part: tornadoes are SPC preliminary reports (points), drawn as red triangles
+    $("pathsLbl").lastChild.textContent = " Tornado reports";
+    $("showPaths").checked = true;
+    $("pathsLbl").title = "SPC preliminary tornado reports (red triangles); a report near a mesocyclone makes it tornadic";
   }
   if ($("autoBtn")) {
     $("autoBtn").setAttribute("aria-pressed", AUTO);
@@ -129,7 +129,7 @@
     };
     poll();
   }
-  $("updated").textContent = (AUTO ? "Automated tracks (MesoNet v2, traced back to 35 dBZ; no tornado information) · " : "")
+  $("updated").textContent = (AUTO ? `Automated tracks (MesoNet v2, traced back to 35 dBZ; tornadoes from SPC preliminary reports${D.tor_pairing ? ` within ${D.tor_pairing.km} km and ${D.tor_pairing.min} min of a mesocyclone` : ""}) · ` : "")
     + `${C.length} day${C.length === 1 ? "" : "s"} · updated ${gen.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`;
   $("foot").textContent = `Built from ${C.length} MesoTrack file${C.length === 1 ? "" : "s"}` + (D.problems.length ? ` · ${D.problems.length} parse warning(s), see console` : "");
   if (D.problems.length) console.warn("Data build warnings:\n" + D.problems.join("\n"));
@@ -279,7 +279,9 @@
     const s = S[m.sc];
     const tors = m.tor.map((ti) => T[ti]);
     const torRows = tors.length
-      ? tors.map((t) => t.ncei
+      ? tors.map((t) => t.src === "spc"
+        ? `<tr><td><span class="ef-chip">▼</span></td><td>SPC report ${fmtHM(t.t0)} · ${t.where} <span class="dim">(${t.pair_km} km, ${Math.abs(t.pair_min)} min from the track)</span>${t.text ? `<br><span class="dim">${t.text}</span>` : ""}</td></tr>`
+        : t.ncei
         ? `<tr><td><span class="ef-chip">${efLabel(t.ef)}</span></td><td>${fmtHM(t.t0)}–${fmtHM(t.t1)} · ${t.where}${t.len != null ? ` · ${t.len} mi` : ""}${t.segs.length > 1 ? ` · ${t.segs.length} segments` : ""}${t.dth ? ` · ${t.dth} death${t.dth > 1 ? "s" : ""}` : ""}</td></tr>`
         : `<tr><td><span class="ef-chip">?</span></td><td>Event ${t.id ?? "—"} not found yet</td></tr>`).join("")
       : `<tr><td>Tornadoes</td><td>None</td></tr>`;
@@ -336,9 +338,9 @@
       const azOn = !!(azPts && azPts.length > 1);
       const w = azOn ? 7 : (m.tornadic ? 3 : 2.25), o = azOn ? 1 : (m.tornadic ? 0.95 : 0.8);
       if (m.edge && latlngs.length > 1) {
-        // automated track whose start and/or end is at the edge of the analysed area or time: red outline
+        // automated track whose start and/or end is at the edge of the analysed area or time: dashed red outline
         // (not the tornadic color) -- that end is likely cut off
-        L.polyline(latlngs, { renderer, color: css("--edge"), weight: w + 7, opacity: 0.55, lineCap: "round", lineJoin: "round", interactive: false }).addTo(layer);
+        L.polyline(latlngs, { renderer, color: css("--edge"), weight: w + 7, opacity: 0.9, lineCap: "butt", lineJoin: "round", dashArray: "7 5", _under: true, interactive: false }).addTo(layer);
       }
       // halo in the background color under each track, like the labels' glow, so tracks stand out over the
       // basemap, the outlook and warnings
@@ -390,6 +392,7 @@
     if (showPaths) {
       for (const ti of sel.paths) {
         const t = T[ti];
+        if (t.src === "spc") continue;   // reports: triangles (below)
         if (scShow && !t.mesos.some((mi) => scShow.has(M[mi].sc))) continue;
         const tip = `<b>${efLabel(t.ef)} tornado</b> <b>(${t.mlabels})</b>${t.segs.length > 1 ? ` · ${t.segs.length} segments` : ""}<br>${fmtT(t.t0)}–${fmtHM(t.t1)}<br>${t.where}${t.len != null ? ` · ${t.len} mi` : ""}${t.wid ? ` · max ${t.wid} yd` : ""}`;
         const segRows = t.segs.map((g) => `<tr><td><span class="ef-chip">${efLabel(g.ef)}</span></td><td>${fmtHM(g.t0)}–${fmtHM(g.t1)} · ${g.where}${g.len != null ? ` · ${g.len} mi` : ""} · <a href="${nceiLink(g.event)}" target="_blank" rel="noopener">${g.event}</a>${t.linked.includes(g.event) ? " ◂ linked" : ""}${g.path ? "" : " (no location)"}</td></tr>`).join("");
@@ -420,6 +423,27 @@
         }
         shapes.forEach((sh) => sh.bindTooltip(tip, { className: "mt-tip", sticky: true, direction: "top", offset: [0, -8] }).bindPopup(pop, { maxWidth: 440 })
           .on("mouseover", () => scList.forEach((si) => highlight(si, true))).on("mouseout", () => scList.forEach((si) => highlight(si, false))).addTo(layer));
+      }
+    }
+    // AI part: SPC preliminary tornado reports, red upside-down triangles; paired ones belong to a mesocyclone
+    if (showPaths && AUTO && D.reports) {
+      const tri = `<svg width="16" height="15" viewBox="0 0 16 15"><path d="M1.5 1.5 H14.5 L8 13.5 Z" fill="${css("--report")}" stroke="${surface}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+      for (const r of D.reports) {
+        if (r.t < a || r.t > b || (dayOnly != null && r.case !== dayOnly)) continue;
+        const t = r.tor != null ? T[r.tor] : null;
+        if (scShow && !(t && t.mesos.some((mi) => scShow.has(M[mi].sc)))) continue;
+        L.marker([r.lat, r.lon], { icon: L.divIcon({ className: "tor-report", html: tri, iconSize: null, iconAnchor: [8, 7] }),
+          interactive: false, keyboard: false, pane: "trkLabels" }).addTo(layer);
+        const pair = t ? `paired with meso <b>${t.mlabels}</b> (${t.pair_km} km, ${Math.abs(t.pair_min)} min from its track)` : "not paired with a mesocyclone";
+        const hit = L.circleMarker([r.lat, r.lon], { renderer, radius: 8, color: surface, weight: 0, opacity: 0, fillColor: surface, fillOpacity: 0.01, _r: 8 })
+          .bindTooltip(`<b>Tornado report</b> ${fmtT(r.t)}<br>${r.where}<br>${pair}`, { className: "mt-tip", sticky: true, direction: "top", offset: [0, -8] })
+          .bindPopup(`<div class="pop"><h3>SPC preliminary tornado report</h3><div class="meta">${fmtT(r.t)} · ${r.where}</div><table>
+            <tr><td>Mesocyclone</td><td>${pair}</td></tr>${r.text ? `<tr><td>Comments</td><td>${r.text}</td></tr>` : ""}</table></div>`, { maxWidth: 420 });
+        if (t) {
+          const scList = uniq(t.mesos.map((mi) => M[mi].sc));
+          hit.on("mouseover", () => scList.forEach((si) => highlight(si, true))).on("mouseout", () => scList.forEach((si) => highlight(si, false)));
+        }
+        hit.addTo(layer);
       }
     }
   }
@@ -1376,14 +1400,13 @@
     const nSc = new Set(recs.map((e) => M[e.m].sc)).size, nTor = recs.filter(isTor).length;
     const unit = mode === "sc" ? "supercell" : "mesocyclone";
     const what = subset === "all" ? "every hourly environment" : subset === "initial" ? `the first hourly environment of each ${unit}` : `the hourly environment nearest each ${unit}'s peak`;
-    $("envNote").textContent = `${nf(recs.length)} HRRR inflow environments${AUTO ? "" : ` (${nf(nTor)} tornadic, ${nf(recs.length - nTor)} nontornadic)`} from ${nSc} supercell${nSc === 1 ? "" : "s"} active in the window, using ${what}${AUTO && REF ? ` (dashed: all ${nf(REF.S.length)} hand-tracked supercells, same choice)` : ""}${AUTO ? "" : `; tornadic = ${mode === "sc" ? "any mesocyclone in a tornadic supercell" : "the mesocyclone itself produced a tornado"}`}.${skipped ? ` ${skipped} ${unit}${skipped === 1 ? "" : "s"} without a peak time (no AzShear data or no timed tornado) left out.` : ""} SRH uses observed storm motion.`;
+    $("envNote").textContent = `${nf(recs.length)} HRRR inflow environments${` (${nf(nTor)} tornadic, ${nf(recs.length - nTor)} nontornadic)`} from ${nSc} supercell${nSc === 1 ? "" : "s"} active in the window, using ${what}${AUTO && REF ? ` (dashed: all ${nf(REF.S.length)} hand-tracked supercells, same choice)` : ""}${`; tornadic = ${mode === "sc" ? "any mesocyclone in a tornadic supercell" : "the mesocyclone itself produced a tornado"}${AUTO ? " (SPC preliminary report paired with it)" : ""}`}.${skipped ? ` ${skipped} ${unit}${skipped === 1 ? "" : "s"} without a peak time (no AzShear data or no timed tornado) left out.` : ""} SRH uses observed storm motion.`;
     if (AUTO && !REF) loadRef().then((r) => r && renderEnvStats());
     const ref = AUTO && REF ? envSample(null, REF, "all").recs : null;
     $("violins").innerHTML = VIOLIN_VARS.map(([col, label, u], vi) => {
       const k = ENV_COLS.indexOf(col), rk = REF ? REF.cols.indexOf(col) : -1;
       const pick = (f) => recs.map((e) => [e.v[k], e]).filter(([v, e]) => v != null && f(e));
-      // AI part: no tornado information, so neither the tornadic nor the nontornadic distribution is drawn
-      const tor = pick(isTor), non = AUTO ? [] : pick((e) => !isTor(e)), all = pick(() => true);
+      const tor = pick(isTor), non = pick((e) => !isTor(e)), all = pick(() => true);
       const groups = [
         { name: "Tornadic", color: torC, vals: tor.map((x) => x[0]) },
         { name: "All", color: grayC, vals: all.map((x) => x[0]), ref: ref && rk >= 0 ? ref.map((e) => e.v[rk]).filter((v) => v != null) : null },
@@ -1394,7 +1417,7 @@
       envStatsCache[vi] = { groups, label, u };
       const rs = groups[1].refStats;
       const hint = AUTO
-        ? `Median: <span style="font-weight:600">${md(groups[1])}</span>${rs ? ` <span style="color:var(--muted)">· hand-tracked (dashed): ${md({ stats: rs })}</span>` : ""}`
+        ? `Medians: <span style="color:${torC};font-weight:600">${md(groups[0])}</span> vs. <span style="color:${nonC};font-weight:600">${md(groups[2])}</span>${pctDiff(groups[0].stats.med, groups[2].stats.med, torC)}${rs ? ` <span style="color:var(--muted)">· all hand-tracked (dashed): ${md({ stats: rs })}</span>` : ""}`
         : `Medians: <span style="color:${torC};font-weight:600">${md(groups[0])}</span> vs. <span style="color:${nonC};font-weight:600">${md(groups[2])}</span>${pctDiff(groups[0].stats.med, groups[2].stats.med, torC)}`;
       return `<div class="card violin-card" data-vi="${vi}"><h2>${label}${u === "dimensionless" ? "" : ` <span class="unit">(${u})</span>`}</h2><p class="hint">${hint}</p>${svg}</div>`;
     }).join("");
@@ -1457,11 +1480,11 @@
 
     // KPIs
     const sig = tors.filter((t) => t.ncei && efNum(t.ef) >= 2).length;
-    const kpi = (v, k, s, tor = false) => `<div class="kpi${tor ? " tor-na" : ""}"${tor && AUTO ? ' title="Not available for automated tracks (yet)"' : ""}><div class="v">${v}</div><div class="k">${k}</div><div class="s">${s}</div></div>`;
+    const kpi = (v, k, s, tor = false) => `<div class="kpi"><div class="v">${v}</div><div class="k">${k}</div><div class="s">${s}</div></div>`;
     $("kpis").innerHTML =
-      kpi(scs.length, "Supercells", `${days} day${days === 1 ? "" : "s"}${AUTO ? "" : ` · ${torSc.length} tornadic`}`) +
+      kpi(scs.length, "Supercells", `${days} day${days === 1 ? "" : "s"} · ${torSc.length} tornadic`) +
       kpi(allMesos.length, "Mesocyclones", scs.length ? `${(allMesos.length / scs.length).toFixed(2)} per supercell` : "—") +
-      kpi(tors.length, "Linked tornadoes", `${sig} rated EF2+`, true) +
+      kpi(tors.length, AUTO ? "Paired tornado reports" : "Linked tornadoes", AUTO ? "SPC preliminary, unrated" : `${sig} rated EF2+`, true) +
       kpi(tts.length ? dur(median(tts)) : "—", "Median time to 1st tornado", tts.length ? `${tts.length} tornadic supercell${tts.length === 1 ? "" : "s"}` : "no timed tornadoes", true) +
       kpi(`${nf(totKm)} km`, "Total meso track length", allMesos.length ? `${nf(totKm * 0.621371)} mi${DOT}${nf(totKm / allMesos.length)} km per meso` : "—") +
       kpi(`${nf(totMin / 60, totMin < 600 ? 1 : 0)} h`, "Total meso duration", allMesos.length ? `${dur(totMin / allMesos.length)} per meso` : "—");
@@ -1640,7 +1663,7 @@
   $("allBtn").addEventListener("click", () => { setPickDay(null); $("daySelect").value = ""; $("yearSelect").value = ""; setRange(lo, hi); setWindow(lo, hi, { fit: true }); });
 
   dayStats.slice().sort((x, y) => (x.date < y.date ? 1 : -1)).forEach((d) => {
-    $("daySelect").insertAdjacentHTML("beforeend", `<option value="${d.ci}">${d.date} — ${AUTO ? (d.sc ? `${d.sc} supercells` : "none found") : `${d.sc} supercells, ${d.tor} tornadoes`}</option>`);
+    $("daySelect").insertAdjacentHTML("beforeend", `<option value="${d.ci}">${d.date} — ${AUTO && !d.sc ? "none found" : `${d.sc} supercells, ${d.tor} ${AUTO ? `paired tornado report${d.tor === 1 ? "" : "s"}` : `tornado${d.tor === 1 ? "" : "es"}`}`}</option>`);
   });
   $("daySelect").addEventListener("change", (e) => {
     if (e.target.value === "") return;

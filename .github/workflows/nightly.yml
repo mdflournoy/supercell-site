@@ -92,6 +92,11 @@ jobs:
         continue-on-error: true
         run: python scripts/spc_outlook.py --tracks tracks tracks-auto --auto-days auto/days.json --cache spc-cache --out site/outlooks.json
 
+      - name: SPC preliminary tornado reports for the automated days (spc-reports/; refreshed for 10 days)
+        if: ${{ hashFiles('auto/days.json') != '' }}
+        continue-on-error: true
+        run: python scripts/spc_reports.py --auto-days auto/days.json --cache spc-reports
+
       - name: Build data.json (+ AzShear series), env.json (HRRR environments) and warnings.json (NWS products)
         run: python scripts/build_data.py --raw tracks --tordb-dir data/raw --azshear-dir tracks-AzShear --env-params env-params --env-profiles env-profiles --nws-cache nws-cache --out site/data.json
 
@@ -100,7 +105,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A tracks tracks-AzShear azshear-cache env-profiles env-params env-cache nws-cache spc-cache
+          git add -A tracks tracks-AzShear azshear-cache env-profiles env-params env-cache nws-cache spc-cache spc-reports
           if git diff --cached --quiet; then
             echo "no changes"
           else
@@ -113,7 +118,7 @@ jobs:
         continue-on-error: true
         run: |
           python scripts/build_data.py --raw tracks-auto --days-meta auto/days.json --env-params env-auto-params \
-            --env-profiles env-auto-profiles --nws-cache nws-cache-auto --out site/data-auto.json
+            --env-profiles env-auto-profiles --nws-cache nws-cache-auto --tor-reports spc-reports --out site/data-auto.json
 
       - name: Radar loops from the radar-frames release (built by radar-frames.yml) -> site/radar/
         continue-on-error: true
