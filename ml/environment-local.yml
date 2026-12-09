@@ -1,5 +1,5 @@
 # conda env create -f ml/environment-local.yml   (CPU-only; for ml/local_daily.py on the work machine)
-name: supercell
+name: supercell-site
 channels: [pytorch, conda-forge]
 dependencies:
   - python=3.12
