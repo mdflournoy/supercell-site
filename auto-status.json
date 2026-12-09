@@ -1,14 +1,14 @@
 {
  "day": "20261208",
- "run_id": "48310676271",
+ "run_id": "48331276257",
  "started": "2026-12-09T14:17:53Z",
  "areas": {
   "0": "done"
  },
- "updated": "2026-12-09T14:18:33Z",
- "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/48310676271",
- "stage": "done",
- "message": "Published; radar loop follows in about 20 minutes",
+ "updated": "2026-12-09T15:03:39Z",
+ "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/48331276257",
+ "stage": "publishing",
+ "message": "Model finished; computing HRRR environments and warnings, building the site files",
  "result": "no automated mid-level mesocyclones found",
  "published": "2026-12-09T14:18:31Z"
 }
