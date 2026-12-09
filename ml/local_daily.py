@@ -184,6 +184,7 @@ def main() -> None:
     if a.dry_run:
         os.environ.pop("GH_TOKEN", None)
         os.environ.pop("GITHUB_TOKEN", None)
+    os.environ["PYTHONUNBUFFERED"] = "1"
     os.environ["STATUS_RUN_ID"] = f"local-{os.uname().nodename}"
     os.environ["STATUS_RUN_URL"] = ""
     run(["git", "pull", "-q", "--ff-only"], cwd=ROOT)
