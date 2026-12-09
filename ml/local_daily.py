@@ -115,9 +115,7 @@ def detect_area(day, job, work, out, model, cores, threads):
     t0 = time.time()
     run([PY, ROOT / "ml/build_frames.py", "--file", day, "--start", s, "--end", e, "--out", a / "frames",
          "--workers", str(min(48, cores))], env=env, cwd=ROOT, stream=True)
-    tar = a / f"{day}.tar"
-    with tarfile.open(tar, "w") as tf:
-        tf.add(a / "frames" / day, arcname=day)
+    tar = a / f"{day}.tar"   # not written: the parts read the frames folder directly (--extracted)
     free = shutil.disk_usage(a).free / 1e9
     log(f"{day} area {job['job']}: frames in {(time.time() - t0) / 60:.1f} min; {free:.0f} GB free on disk; detection next")
     t0 = time.time()
