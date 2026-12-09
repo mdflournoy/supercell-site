@@ -234,7 +234,8 @@ def main() -> None:
     status["window_steps"] = int((w1 - w0) // FRAME_STEP)
 
     done, errors = [], []
-    with cf.ThreadPoolExecutor(a.workers) as ex:
+    # processes, not threads: decoding the GRIB (pygrib/eccodes) holds the GIL, so threads ran on ~1 core
+    with cf.ProcessPoolExecutor(a.workers) as ex:
         futs = {ex.submit(build_frame, fr, out_dir): fr for fr in frames}
         for f in cf.as_completed(futs):
             try:
@@ -242,7 +243,7 @@ def main() -> None:
             except Exception as e:  # noqa: BLE001
                 errors.append(f"{futs[f]['key_az02']}: {e!r}")
             n = len(done) + len(errors)
-            if n % 25 == 0 or n == len(frames):
+            if n % 10 == 0 or n == len(frames):
                 print(f"frames: {n}/{len(frames)} downloaded ({len(errors)} failed)", flush=True)
     meta = pd.DataFrame(frames).merge(pd.DataFrame(done), on="t", how="inner").sort_values("t")
     meta["time_utc"] = pd.to_datetime(meta["t"], unit="s", utc=True)
