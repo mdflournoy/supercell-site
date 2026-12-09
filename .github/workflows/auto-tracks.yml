@@ -78,8 +78,11 @@ jobs:
           if req:
               days = [req]
           else:
-              today = datetime.now(timezone.utc).date()
-              cand = [(today - timedelta(n)).strftime("%Y%m%d") for n in range(7, 0, -1)]
+              # only finished convective days: day D runs 12Z D to 12Z D+1, so it is ready from 12:15Z on D+1
+              # (a scheduled run GitHub delays past 0Z must not process the day still under way)
+              now = datetime.now(timezone.utc)
+              ready = (now - timedelta(hours=12, minutes=15)).date()      # latest day whose 12Z end has passed
+              cand = [(ready - timedelta(n)).strftime("%Y%m%d") for n in range(6, -1, -1)]
               days = [d for d in cand if d >= os.environ["FIRST_DAY"] and d not in done][-int(os.environ["MAX_DAYS"]):]
           runs, ok_days = [], []
           for d in days:
