@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .DS_Store
 site/data.json
+# work-machine logs (ml/local_daily.py)
+*.log
+logs/
