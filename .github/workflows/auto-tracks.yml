@@ -386,12 +386,18 @@ jobs:
 
   status-failed:
     needs: [plan, frames, detect, track, publish, deploy]
-    if: ${{ failure() && needs.plan.outputs.days != '[]' && needs.plan.outputs.days != '' && inputs.dry_run != true }}
+    # also when a job was cancelled (e.g. the deploy, by another deploy), so the live note never stays "in progress"
+    if: ${{ (failure() || cancelled()) && needs.plan.outputs.days != '[]' && needs.plan.outputs.days != '' && inputs.dry_run != true }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: ml }
+        with: { ref: main, sparse-checkout: "ml\nauto" }
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           D=$(echo '${{ needs.plan.outputs.days }}' | python3 -c 'import json,sys; print(json.load(sys.stdin)[-1])')
-          python ml/auto_status.py --day $D --stage failed --message "The run failed; the day will be retried at the next scheduled time (13:20 or 14:20 UTC, or tomorrow)"
+          # a day already on the site (its deploy cancelled by a later one) is done, not failed
+          if python3 -c "import json,sys; sys.exit(0 if '$D' in json.load(open('auto/days.json')) else 1)" 2>/dev/null; then
+            python ml/auto_status.py --day $D --only-if-same-day --stage done --message "Published"
+          else
+            python ml/auto_status.py --day $D --stage failed --message "The run failed; the day will be retried at the next scheduled time (13:20 or 14:20 UTC, or tomorrow)"
+          fi

@@ -116,6 +116,10 @@
       } else if (st.stage === "failed") {
         dot = "bad";
         text = `${day} run failed · ${st.message || ""} <span class="dim">(${ago(st.updated)})</span>`;
+      } else if (Date.now() - Date.parse(st.updated) > 3 * 3600e3) {
+        // in progress but silent for 3 h: the run died without saying so; don't show it as running
+        dot = "bad";
+        text = `${day} run stopped without finishing (last update ${local(st.updated)}, ${ago(st.updated)})`;
       } else {
         const step = STAGE[st.stage] || st.stage;
         const prog = st.stage === "model" && areas.length ? ` (area${areas.length > 1 ? "s" : ""}: ${nDone} of ${areas.length} done)` : "";
