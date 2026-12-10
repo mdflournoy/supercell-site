@@ -6,8 +6,8 @@
   "0": "done",
   "1": "done"
  },
- "updated": "2026-12-10T13:24:21Z",
+ "updated": "2026-12-10T13:25:14Z",
  "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/48552706076",
- "stage": "model",
- "message": "Running MesoNet v2 on 2 areas of the 1300Z thunder outlook (highest risk TSTM, 2 M grid points, 2 detection machines)"
+ "stage": "publishing",
+ "message": "Model finished; computing HRRR environments and warnings, building the site files"
 }
