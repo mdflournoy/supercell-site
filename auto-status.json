@@ -3,10 +3,10 @@
  "run_id": "48552706076",
  "started": "2026-12-10T13:07:12Z",
  "areas": {
-  "0": "frames",
+  "0": "done",
   "1": "frames"
  },
- "updated": "2026-12-10T13:07:43Z",
+ "updated": "2026-12-10T13:24:12Z",
  "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/48552706076",
  "stage": "model",
  "message": "Running MesoNet v2 on 2 areas of the 1300Z thunder outlook (highest risk TSTM, 2 M grid points, 2 detection machines)"
