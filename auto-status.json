@@ -7,8 +7,8 @@
   "1": "done",
   "2": "done"
  },
- "updated": "2026-12-11T12:29:39Z",
+ "updated": "2026-12-11T12:29:41Z",
  "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/local-bigbang5.winstorm.nssl",
- "stage": "model",
- "message": "Running MesoNet v2 on 64 cores, 3 areas of the 1300Z thunder outlook (highest risk TSTM, 4 M grid points)"
+ "stage": "publishing",
+ "message": "Model finished; GitHub is computing environments and warnings"
 }
