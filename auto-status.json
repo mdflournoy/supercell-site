@@ -6,8 +6,9 @@
   "0": "done",
   "1": "done"
  },
- "updated": "2026-12-12T12:27:44Z",
+ "updated": "2026-12-12T12:28:00Z",
  "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/48974062312",
- "stage": "publishing",
- "message": "Model finished; computing HRRR environments and warnings, building the site files"
+ "stage": "deploying",
+ "message": "Publishing to the site",
+ "result": "no automated mid-level mesocyclones found"
 }
