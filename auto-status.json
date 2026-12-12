@@ -1,16 +1,13 @@
 {
- "day": "20261210",
- "run_id": "48782884911",
- "started": "2026-12-11T12:20:12Z",
+ "day": "20261211",
+ "run_id": "local-bigbang5.winstorm.nssl",
+ "started": "2026-12-12T12:20:07Z",
  "areas": {
-  "0": "done",
-  "1": "done",
-  "2": "done"
+  "0": "queued",
+  "1": "queued"
  },
- "updated": "2026-12-11T12:31:41Z",
- "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/48782884911",
- "stage": "done",
- "message": "Published; radar loop follows in about 20 minutes",
- "result": "1 supercells, 1 mesocyclones",
- "published": "2026-12-11T12:31:40Z"
+ "updated": "2026-12-12T12:20:07Z",
+ "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/local-bigbang5.winstorm.nssl",
+ "stage": "model",
+ "message": "Running MesoNet v2 on 64 cores, 2 areas of the 1300Z thunder outlook (highest risk TSTM, 2 M grid points)"
 }
