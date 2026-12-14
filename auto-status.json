@@ -5,9 +5,10 @@
  "areas": {
   "0": "done"
  },
- "updated": "2026-12-14T12:40:45Z",
+ "updated": "2026-12-14T12:41:05Z",
  "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/49288008306",
- "stage": "deploying",
- "message": "Publishing to the site",
- "result": "24 supercells, 24 mesocyclones"
+ "stage": "done",
+ "message": "Published; radar loop follows in about 20 minutes",
+ "result": "24 supercells, 24 mesocyclones",
+ "published": "2026-12-14T12:41:04Z"
 }
