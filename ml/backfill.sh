@@ -21,11 +21,10 @@ if [ -z "$PY" ] || [ ! -x "$PY" ]; then
 fi
 # the environment's own libraries (eccodes for pygrib) and tools first
 export PATH="$(dirname "$PY"):$PATH"
-# what "conda activate" would set: PROJ's database (pyproj) and eccodes' tables (pygrib) from this environment,
+# what "conda activate" would set: PROJ's database (pyproj) from this environment,
 # not from whatever environment the calling shell has active
 ENVDIR="$(dirname "$(dirname "$PY")")"
 if [ -d "$ENVDIR/share/proj" ]; then export PROJ_DATA="$ENVDIR/share/proj" PROJ_LIB="$ENVDIR/share/proj"; else unset PROJ_DATA PROJ_LIB; fi
-if [ -d "$ENVDIR/share/eccodes/definitions" ]; then export ECCODES_DEFINITION_PATH="$ENVDIR/share/eccodes/definitions"; fi
 unset PYTHONPATH PYTHONHOME
 # one backfill at a time (its own lock: the daily run is not blocked)
 exec flock -n /tmp/supercell-backfill.lock "$PY" ml/backfill.py "$@"
