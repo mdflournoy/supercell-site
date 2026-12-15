@@ -13,7 +13,8 @@ edge flags), then for days with tracks:
   <out>/summary.csv               one row per day: status, highest risk, supercells, mesocyclones, edge-flagged...
 
 A day's radar frames are deleted once it is done, so the disk holds only one day at a time. Days already in
-summary.csv are skipped, so a stopped run picks up where it left off (re-run a day with --redo). Nothing goes to
+summary.csv are skipped (except failed ones, which are retried), so a stopped run picks up where it left off
+(re-run a finished day with --redo). Nothing goes to
 GitHub or the website.
 
   ./ml/backfill.sh --cores 32                                   (all of it, oldest first)
@@ -93,7 +94,7 @@ def main() -> None:
     summ = out / "summary.csv"
     done = set()
     if summ.exists():
-        done = {r["day"] for r in csv.DictReader(open(summ))} - set(a.redo)
+        done = {r["day"] for r in csv.DictReader(open(summ)) if r["status"] != "failed"} - set(a.redo)   # failed days: retried
     model = scratch / "mesonet.pt"
     if not model.exists():
         log("downloading the model (mesonet.pt) ...")
