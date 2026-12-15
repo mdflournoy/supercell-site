@@ -1,0 +1,63 @@
+name: Backfill publish (past automated days)
+
+# Adds the work machine's past automated days (ml/backfill.py: 2022 except the training days, 2023; Southeast)
+# to the AI part of the site. ml/backfill_publish.py on the work machine commits their tracks to tracks-auto/,
+# auto/days-backfill.json and auto/areas/, then starts this workflow, which fills in what the site shows for
+# each day: HRRR environments, NWS warnings, SPC outlook and preliminary tornado reports (all cached, so each
+# run only does new days). The environments for hundreds of days take several runs: while some are left, the
+# run starts the next one. Radar loops come from radar-frames.yml (started here; it also works in batches),
+# and each radar run rebuilds the site (nightly.yml).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: backfill-publish
+  cancel-in-progress: false
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt && pip install shapely pyproj pyshp pillow
+      - run: mkdir -p tracks-auto auto env-auto-profiles env-auto-params nws-cache-auto spc-reports
+      - name: HRRR environments (env-auto-*; at most ~4.5 h per run)
+        continue-on-error: true
+        run: python scripts/hrrr_env.py --tracks tracks-auto --profiles env-auto-profiles --params env-auto-params --cache env-cache/cache-backfill.jsonl --status env-cache/status-backfill.json --max-minutes 260
+      - name: NWS products (nws-cache-auto/)
+        continue-on-error: true
+        run: python scripts/nws_products.py --tracks tracks-auto --cache nws-cache-auto --max-minutes 30
+      - name: SPC 1630Z outlooks
+        continue-on-error: true
+        run: python scripts/spc_outlook.py --tracks tracks tracks-auto --auto-days auto/days.json --cache spc-cache --out /tmp/outlooks.json
+      - name: SPC preliminary tornado reports
+        continue-on-error: true
+        run: python scripts/spc_reports.py --auto-days auto/days.json,auto/days-backfill.json --cache spc-reports
+      - name: Save to the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A env-auto-profiles env-auto-params env-cache nws-cache-auto spc-cache spc-reports
+          if git diff --cached --quiet; then echo "no changes"; else
+            git commit -qm "Backfill: environments, warnings, SPC data for past automated days"
+            for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 15; done
+          fi
+      - name: Radar loops (radar-frames.yml; it rebuilds the site when done)
+        run: gh workflow run radar-frames.yml -R ${{ github.repository }} --ref main -f events=auto
+      - name: Environments left -> next run
+        run: |
+          # only if this run made progress (no endless loop on a broken step)
+          read left done_ <<< $(python3 -c 'import json; s=json.load(open("env-cache/status-backfill.json")); print(s.get("hours_left", 0), s.get("hours_done", 0))' 2>/dev/null || echo "0 0")
+          echo "HRRR hours left: $left (done this run: $done_)"
+          if [ "${left:-0}" -gt 0 ] && [ "${done_:-0}" -gt 0 ]; then gh workflow run backfill-publish.yml -R ${{ github.repository }} --ref main; fi

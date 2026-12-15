@@ -87,7 +87,9 @@ def main() -> None:
     ap.add_argument("--cache", default="spc-reports")
     ap.add_argument("--days", nargs="*", default=None, help="instead of --auto-days")
     a = ap.parse_args()
-    days = a.days if a.days is not None else sorted(json.loads(Path(a.auto_days).read_text())) if Path(a.auto_days).exists() else []
+    days = a.days
+    if days is None:   # comma-separated day records: auto/days.json,auto/days-backfill.json
+        days = sorted({d for f in a.auto_days.split(",") if Path(f).exists() for d in json.loads(Path(f).read_text())})
     cache = Path(a.cache)
     cache.mkdir(parents=True, exist_ok=True)
     today = datetime.now(timezone.utc).date()

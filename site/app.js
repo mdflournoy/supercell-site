@@ -1671,7 +1671,8 @@
   $("allBtn").addEventListener("click", () => { setPickDay(null); $("daySelect").value = ""; $("yearSelect").value = ""; setRange(lo, hi); setWindow(lo, hi, { fit: true }); });
 
   dayStats.slice().sort((x, y) => (x.date < y.date ? 1 : -1)).forEach((d) => {
-    $("daySelect").insertAdjacentHTML("beforeend", `<option value="${d.ci}">${d.date} — ${AUTO && !d.sc ? "none found" : `${d.sc} supercells, ${d.tor} ${AUTO ? `paired tornado report${d.tor === 1 ? "" : "s"}` : `tornado${d.tor === 1 ? "" : "es"}`}`}</option>`);
+    const bf = AUTO && C[d.ci].auto && C[d.ci].auto.source === "backfill";   // 2022-23: Southeast only
+    $("daySelect").insertAdjacentHTML("beforeend", `<option value="${d.ci}"${bf ? ' title="Past day, Southeast only: SPC 1300Z Marginal-or-higher + 100 km, within 100 km of LA, AR, MS, AL, GA, TN, KY"' : ""}>${d.date} — ${AUTO && !d.sc ? "none found" : `${d.sc} supercells, ${d.tor} ${AUTO ? `paired tornado report${d.tor === 1 ? "" : "s"}` : `tornado${d.tor === 1 ? "" : "es"}`}`}${bf ? " · Southeast" : ""}</option>`);
   });
   $("daySelect").addEventListener("change", (e) => {
     if (e.target.value === "") return;

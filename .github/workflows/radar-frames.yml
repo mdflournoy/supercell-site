@@ -33,6 +33,7 @@ jobs:
       build: ${{ steps.p.outputs.build }}
       drop: ${{ steps.p.outputs.drop }}
       any: ${{ steps.p.outputs.any }}
+      more: ${{ steps.p.outputs.more }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -65,7 +66,14 @@ jobs:
                   f = Path(SETS[st][0]) / f"{ev}.csv"
                   if ev and f.exists():
                       build.append({"set": st, "event": ev, "fp": radar_frames.fingerprint(f)})
+          # at most MAX days per run (a job matrix holds 256; big backlogs, e.g. the 2022-23 backfill, take
+          # several runs: the record job starts the next one); newest days first
+          MAX = 120
+          build.sort(key=lambda b: b["event"], reverse=True)
+          more = len(build) > MAX
+          build = build[:MAX]
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"more={'true' if more else 'false'}\n")
               f.write(f"build={json.dumps(build)}\n")
               f.write(f"drop={json.dumps(drop)}\n")
               f.write(f"any={'true' if build or drop else 'false'}\n")
@@ -155,3 +163,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run nightly.yml -R ${{ github.repository }} --ref main
+      - name: More days waiting -> next radar run
+        if: ${{ needs.plan.outputs.more == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run radar-frames.yml -R ${{ github.repository }} --ref main -f events=auto

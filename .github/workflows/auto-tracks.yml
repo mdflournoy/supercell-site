@@ -324,7 +324,7 @@ jobs:
         run: python scripts/spc_outlook.py --tracks tracks tracks-auto --auto-days auto/days.json --cache spc-cache --out site/outlooks.json
       - name: SPC preliminary tornado reports for the automated days (spc-reports/)
         continue-on-error: true
-        run: python scripts/spc_reports.py --auto-days auto/days.json --cache spc-reports
+        run: python scripts/spc_reports.py --auto-days auto/days.json,auto/days-backfill.json --cache spc-reports
       - name: Save to the repo
         run: |
           git config user.name "github-actions[bot]"
@@ -336,7 +336,7 @@ jobs:
           fi
       - name: Build the automated site files
         run: |
-          python scripts/build_data.py --raw tracks-auto --days-meta auto/days.json --env-params env-auto-params \
+          python scripts/build_data.py --raw tracks-auto --days-meta auto/days.json,auto/days-backfill.json --env-params env-auto-params \
             --env-profiles env-auto-profiles --nws-cache nws-cache-auto --tor-reports spc-reports --out site/data-auto.json
       - name: Hand-tracked site files, unchanged, from the live site
         run: |
