@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Automated tracks for past days (2022 except the training days, all of 2023), as references for hand tracking.
 
-Each 12Z-12Z day: SPC's 1300Z Day 1 outlook, Marginal or higher, grown by 100 km (ml/auto_area.py
---min-cat MRGL; days without one are listed and skipped), then the same model run as the daily automated
+Each 12Z-12Z day: SPC's 1300Z Day 1 outlook, Marginal or higher, grown by 100 km, kept only within 100 km of
+the Southeast states (LA, AR, MS, AL, GA, TN, KY; ml/static/southeast_states.geojson). Days whose Marginal-or-
+higher area doesn't touch those states are listed ("no_mrgl_in_region") and skipped. Then the same model run as the daily automated
 tracks (ml/local_daily.py: MRMS frames, MesoNet v2 detection split over the cores, tracking, back-tracing,
 edge flags), then for days with tracks:
 
@@ -42,6 +43,7 @@ from track import letters  # noqa: E402
 TRAIN_DAYS = {"20220101", "20220108", "20220216", "20220217", "20220221", "20220306", "20220315", "20220316",
               "20220405", "20220406", "20220413", "20220430", "20220501", "20220502", "20220503", "20220504",
               "20220512", "20220513", "20220525", "20220526", "20220903", "20220907"}
+REGION_KM = 100   # analysed: Marginal+ area + 100 km, within 100 km of LA, AR, MS, AL, GA, TN, KY
 FIELDS = ["day", "status", "max_cat", "areas", "mpix", "supercells", "mesocyclones", "edge_flagged_mesos",
           "first_utc", "last_utc", "minutes", "processed_utc", "note"]
 
@@ -109,7 +111,8 @@ def main() -> None:
         work = wd / "work"
         rec = {"day": day, "processed_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
         try:
-            run([PY, ROOT / "ml/auto_area.py", "--day", day, "--out", work, "--min-cat", "MRGL"], cwd=ROOT)
+            run([PY, ROOT / "ml/auto_area.py", "--day", day, "--out", work, "--min-cat", "MRGL",
+                 "--region", ROOT / "ml/static/southeast_states.geojson", "--region-km", str(REGION_KM)], cwd=ROOT)
             info = json.loads((work / "outlook.json").read_text())
             jobs = json.loads((work / "jobs.json").read_text()) if (work / "jobs.json").exists() else []
             rec.update(max_cat=info.get("max_cat") or "", areas=len(jobs), mpix=round(sum(j["mpix"] for j in jobs), 1))

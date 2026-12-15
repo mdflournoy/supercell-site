@@ -59,7 +59,8 @@ machine is working on. The live note on the AI part of the site shows the machin
 ## Past days for hand tracking (ml/backfill.py)
 
 Automated tracks for 2022 (except the 22 MesoNet v2 training days) and all of 2023, over SPC's 1300Z
-Marginal-or-higher area + 100 km, as references for the tracking team. Nothing goes to GitHub or the site.
+Marginal-or-higher area + 100 km, kept within 100 km of LA, AR, MS, AL, GA, TN and KY (days whose Marginal
+area doesn't touch those states are skipped), as references for the tracking team. Nothing goes to GitHub or the site.
 
     tmux new -s backfill
     cd ~/supercell-site && git pull

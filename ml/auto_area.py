@@ -89,6 +89,9 @@ def main() -> None:
     ap.add_argument("--out", default="auto-work")
     ap.add_argument("--buffer-km", type=float, default=BUFFER_KM)
     ap.add_argument("--min-cat", default="TSTM", choices=CATS, help="lowest category kept (backfill: MRGL)")
+    ap.add_argument("--region", default=None, help="GeoJSON of states: run only if the kept outlook touches them, "
+                    "and analyse only within --region-km of them (backfill: ml/static/southeast_states.geojson)")
+    ap.add_argument("--region-km", type=float, default=100.0)
     a = ap.parse_args()
     from pyproj import Transformer
     from shapely.geometry import mapping
@@ -104,16 +107,26 @@ def main() -> None:
     keep_cats = set(CATS[CATS.index(a.min_cat):])
     keep = [g for lab, g in feats if lab in keep_cats]
     info["min_cat"] = a.min_cat
+    region = None
+    if a.region:
+        from shapely.geometry import shape as _shape
+        region = unary_union([_shape(f["geometry"]).buffer(0) for f in json.loads(Path(a.region).read_text())["features"]])
+        info["region"] = Path(a.region).name
+        if keep and not unary_union([g.buffer(0) for g in keep]).intersects(region):
+            keep = []
+            info["outside_region"] = True
     jobs = []
     if url is not None and not keep:
-        info["status"] = "no_tstm" if a.min_cat == "TSTM" else f"no_{a.min_cat.lower()}"
+        info["status"] = ("no_tstm" if a.min_cat == "TSTM" else f"no_{a.min_cat.lower()}") + ("_in_region" if a.region else "")
     elif keep:
         fwd = Transformer.from_crs("EPSG:4326", "EPSG:5070", always_xy=True).transform
         inv = Transformer.from_crs("EPSG:5070", "EPSG:4326", always_xy=True).transform
         area = unary_union([transform(fwd, g.buffer(0)) for g in keep]).buffer(a.buffer_km * 1000, resolution=24)
+        if region is not None:   # only the part near the region's states
+            area = area.intersection(transform(fwd, region).buffer(a.region_km * 1000, resolution=24))
         area = area.simplify(SIMPLIFY_KM * 1000)
         parts = list(area.geoms) if hasattr(area, "geoms") else [area]
-        parts = [transform(inv, p) for p in parts]
+        parts = [transform(inv, p) for p in parts if p.geom_type == "Polygon" and p.area > 1e8]   # >= 100 km2
         # areas whose bounding boxes overlap are run together (one download, no duplicate tracks)
         groups = [[p] for p in parts]
         merged = True

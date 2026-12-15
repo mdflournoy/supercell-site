@@ -65,6 +65,10 @@ def draw(tracks: pd.DataFrame, day: str, out: Path, area: Path | None = None, no
         for r in rings(f["geometry"]):
             if inbox(r):
                 ax.plot(r[:, 0], r[:, 1], color="#7a7a7a", lw=0.9, zorder=2)
+    for f in json.loads((ML_DIR / "static" / "southeast_states.geojson").read_text())["features"]:   # the region
+        for r in rings(f["geometry"]):
+            if inbox(r):
+                ax.plot(r[:, 0], r[:, 1], color="#3d3d3d", lw=1.6, zorder=2.1)
     if area and Path(area).exists():
         for f in json.loads(Path(area).read_text())["features"]:
             for r in rings(f["geometry"]):
@@ -111,7 +115,7 @@ def draw(tracks: pd.DataFrame, day: str, out: Path, area: Path | None = None, no
         Line2D([], [], color=PLASMA[6], lw=2.4, label="Mesocyclone detected by MesoNet v2 (colored by 3–6 km AzShear)"),
         Line2D([], [], color="#8a8a8a", lw=1.4, ls=(0, (2, 1.6)), label="Traced back along the reflectivity cell"),
         Line2D([], [], color="#e00000", lw=4, ls=(0, (2.2, 1.6)), label="Starts/ends at the edge of the area or 12Z–12Z window (likely cut off)"),
-        Line2D([], [], color="#2b6cb0", lw=1.0, ls=(0, (6, 4)), label="Analyzed area: SPC 1300Z Marginal-or-higher + 100 km"),
+        Line2D([], [], color="#2b6cb0", lw=1.0, ls=(0, (6, 4)), label="Analyzed: SPC 1300Z Marginal-or-higher + 100 km, within 100 km of LA, AR, MS, AL, GA, TN, KY (bold)"),
         Line2D([], [], marker="o", ls="", color="#333333", ms=3.2, label="Label at track start: supercell+meso, first–last time (UTC)"),
     ], loc="lower right", fontsize=7.5, framealpha=0.92)
     fig.savefig(out, bbox_inches="tight", pad_inches=0.15)
