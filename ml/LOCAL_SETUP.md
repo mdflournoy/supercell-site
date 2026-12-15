@@ -55,3 +55,17 @@ machine is working on. The live note on the AI part of the site shows the machin
 - Work files: `~/supercell-auto-work/<day>/` (frames are a few GB per day; days older than a week are
   deleted automatically).
 - A run still going when the next starts makes the new one exit (`flock`).
+
+## Past days for hand tracking (ml/backfill.py)
+
+Automated tracks for 2022 (except the 22 MesoNet v2 training days) and all of 2023, over SPC's 1300Z
+Marginal-or-higher area + 100 km, as references for the tracking team. Nothing goes to GitHub or the site.
+
+    tmux new -s backfill
+    cd ~/supercell-site && git pull
+    ./ml/backfill.sh --cores 32 --start 20230331 --end 20230331     # one day first, to check
+    ./ml/backfill.sh --cores 32 2>&1 | tee -a logs/backfill.log     # then everything (resumes if stopped)
+
+Output in `~/supercell-backfill/`: `summary.csv` (one row per day), and per year `<day>_map.png`,
+`<day>_tracks.csv`, `<day>_area.geojson` for days with tracks. Days are skipped once in `summary.csv`;
+`--redo 20230331 ...` runs days again. It has its own lock, so the daily 12:20 UTC run is not blocked.

@@ -88,6 +88,7 @@ def main() -> None:
     ap.add_argument("--day", required=True)
     ap.add_argument("--out", default="auto-work")
     ap.add_argument("--buffer-km", type=float, default=BUFFER_KM)
+    ap.add_argument("--min-cat", default="TSTM", choices=CATS, help="lowest category kept (backfill: MRGL)")
     a = ap.parse_args()
     from pyproj import Transformer
     from shapely.geometry import mapping
@@ -100,10 +101,12 @@ def main() -> None:
         info.update(status="no_outlook", max_cat=None)
     labels = [lab for lab, _ in feats]
     info["max_cat"] = max((lab for lab in labels if lab in CATS), key=CATS.index, default=None)
-    keep = [g for lab, g in feats if lab in KEEP]
+    keep_cats = set(CATS[CATS.index(a.min_cat):])
+    keep = [g for lab, g in feats if lab in keep_cats]
+    info["min_cat"] = a.min_cat
     jobs = []
     if url is not None and not keep:
-        info["status"] = "no_tstm"
+        info["status"] = "no_tstm" if a.min_cat == "TSTM" else f"no_{a.min_cat.lower()}"
     elif keep:
         fwd = Transformer.from_crs("EPSG:4326", "EPSG:5070", always_xy=True).transform
         inv = Transformer.from_crs("EPSG:5070", "EPSG:4326", always_xy=True).transform
