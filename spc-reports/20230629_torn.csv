@@ -1,0 +1,10 @@
+time_utc,lat,lon,location,county,state,comments
+2023-06-29T15:05:00+00:00,40.36,-92.02,South Gorin,Scotland,MO,(DVN)
+2023-06-29T15:10:00+00:00,40.41,-91.79,2 SW Medill,Clark,MO,NWS Storm Survey determined an EF1 tornado with peak winds near 90 mph tracked for 2.4 miles from southwest of Medill to just west of Kahoka. Damage to an outbuilding o (DVN)
+2023-06-29T17:12:00+00:00,39.72,-89.77,1 S Curran,Sangamon,IL,Path length 9.16 miles... max width 800 yards... max wind speed 120 mph. Path extended from 1 mile south of Curran to 2 miles north-northeast of Glenarm. Most of the da (ILX)
+2023-06-29T17:26:00+00:00,40.17,-89.37,2 NNW Lincoln,Logan,IL,Path length 4.42 miles... max width 800 yards... peak wind speed 100 mph. Traveled from the north edge of Lincoln to 2 miles south-southwest of Lawndale. The tornado be (ILX)
+2023-06-29T17:27:00+00:00,39.52,-89.5,5 S Sicily,Christian,IL,Sentinel-2 satellite imagery showed that a tornado touched down about half mile north of the intersection of N. 200 East Rd. and E. 1100 North Rd.... and generally trav (ILX)
+2023-06-29T17:29:00+00:00,39.61,-89.43,1 N Bulpitt,Christian,IL,Path length 3.46 miles... max width 200 yards... max wind speed 95 mph. Traveled from 1 mile north of Bulpitt to 1 mile southwest of Sharpsburg. Touched down just east (ILX)
+2023-06-29T17:33:00+00:00,39.75,-89.27,1 SSW Mount Auburn,Christian,IL,Sentinel-2 satellite analysis showed a tornado touched down 1.2 miles south-southwest of Mt. Auburn and moved southeast. Numerous trees and a farm building were damaged (ILX)
+2023-06-29T17:35:00+00:00,40.21,-89.18,3 SW Waynesville,Logan,IL,Path length 14.2 miles... max width 800 yards... max wind speed 100 mph. This tornado touched down in far eastern Logan County... before crossing the border into De Wit (ILX)
+2023-06-29T17:38:00+00:00,39.6,-89.3,3 ESE Sharpsburg,Christian,IL,Path length 10.4 miles... max width 200 yards... max wind speed 100 mph. This tornado touched down north of Taylorville near the intersection of E. 1700 North Rd. and N (ILX)
