@@ -113,12 +113,11 @@ def main() -> None:
     ap.add_argument("--redo", nargs="*", default=[], help="days to run again even if in summary.csv")
     ap.add_argument("--no-publish", action="store_true", help="don't put finished days on the website")
     ap.add_argument("--lift", action="store_true", help="the LIFT cases (ml/static/lift_days.json): area within "
-                    "--radius-km of each day's deployment sites, output in ~/supercell-lift, not published")
+                    "--radius-km of each day's deployment sites, output in ~/supercell-lift, each day published when done")
     ap.add_argument("--radius-km", type=float, default=250.0)
     a = ap.parse_args()
     lift = json.loads(LIFT_FILE.read_text()) if a.lift else None
     if a.lift:
-        a.no_publish = True
         if a.out == str(Path.home() / "supercell-backfill"):
             a.out = str(Path.home() / "supercell-lift")
         if a.scratch == str(Path.home() / "supercell-backfill-work"):
@@ -151,7 +150,7 @@ def main() -> None:
             return
         try:
             from backfill_publish import publish as _pub
-            _pub(out)
+            _pub(out, source="lift" if a.lift else "backfill", radius_km=a.radius_km)
         except Exception as e:  # noqa: BLE001   the website hand-off never stops the batch
             log(f"publish failed (the batch goes on; try ./ml/backfill.sh --publish-only later):\n{e}")
 
@@ -211,7 +210,7 @@ def main() -> None:
             w.writerows(sorted(rows, key=lambda r: r["day"]))
         if rec["status"] == "tracks":
             since_pub += 1
-            if since_pub >= PUBLISH_EVERY:
+            if since_pub >= (1 if a.lift else PUBLISH_EVERY):   # LIFT: each day as soon as it's done
                 publish()
                 since_pub = 0
         el = (time.time() - t_all) / 3600

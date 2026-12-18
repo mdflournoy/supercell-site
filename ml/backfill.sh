@@ -27,7 +27,7 @@ ENVDIR="$(dirname "$(dirname "$PY")")"
 if [ -d "$ENVDIR/share/proj" ]; then export PROJ_DATA="$ENVDIR/share/proj" PROJ_LIB="$ENVDIR/share/proj"; else unset PROJ_DATA PROJ_LIB; fi
 unset PYTHONPATH PYTHONHOME
 # --publish-only: hand the finished days to the website now (works while a batch is running)
-if [ "${1:-}" = "--publish-only" ]; then exec "$PY" ml/backfill_publish.py "${2:-$HOME/supercell-backfill}"; fi
+if [ "${1:-}" = "--publish-only" ]; then shift; exec "$PY" ml/backfill_publish.py "$@"; fi   # [--lift] [folder]
 # one backfill at a time (its own lock: the daily run is not blocked)
 LOCK=/tmp/supercell-backfill.lock
 case " $* " in *" --lift "*) LOCK=/tmp/supercell-lift.lock ;; esac   # the LIFT batch can run beside the other

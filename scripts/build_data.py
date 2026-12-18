@@ -211,7 +211,7 @@ def main() -> None:
                 cases.append({"date": f"{day[:4]}-{day[4:6]}-{day[6:8]}", "file": f"{day}.csv", "sc": []})
         for c in cases:
             rec = days_meta.get(c["file"][:8], {})
-            c["auto"] = {k: rec.get(k) for k in ("status", "max_cat", "areas", "source", "region") if k in rec}
+            c["auto"] = {k: rec.get(k) for k in ("status", "max_cat", "areas", "source", "region", "case") if k in rec}
         order = sorted(range(len(cases)), key=lambda i: cases[i]["date"])
         new_of = {old: new for new, old in enumerate(order)}
         cases = [cases[i] for i in order]

@@ -27,7 +27,10 @@ from local_daily import REPO, api, log, run, token  # noqa: E402
 REGION = "Southeast: SPC 1300Z Marginal-or-higher + 100 km, within 100 km of LA, AR, MS, AL, GA, TN, KY"
 
 
-def publish(out: Path) -> int:
+LIFT_REGION = "LIFT field case: within {r:g} km of the day's deployment sites"
+
+
+def publish(out: Path, source: str = "backfill", radius_km: float = 250.0) -> int:
     """Returns the number of days added or updated (0: nothing to do)."""
     if not token():
         log("publish: no GitHub token (~/.supercell_token); skipped")
@@ -57,7 +60,9 @@ def publish(out: Path) -> int:
                 continue
             dst = r / "tracks-auto" / f"{day}.csv"
             new = not dst.exists() or not filecmp.cmp(src, dst, shallow=False)
-            rec = {"status": "tracks", "source": "backfill", "region": REGION, "min_cat": "MRGL",
+            rec = {"status": "tracks", "source": source,
+                   "region": LIFT_REGION.format(r=radius_km) if source == "lift" else REGION,
+                   **({"case": row.get("case")} if source == "lift" else {"min_cat": "MRGL"}),
                    "max_cat": row.get("max_cat") or None, "areas": int(row["areas"] or 0),
                    "mpix": float(row["mpix"] or 0), "supercells": int(row["supercells"] or 0),
                    "mesos": int(row["mesocyclones"] or 0), "processed_utc": row.get("processed_utc")}
@@ -76,7 +81,7 @@ def publish(out: Path) -> int:
         meta_p.parent.mkdir(exist_ok=True)
         meta_p.write_text(json.dumps(dict(sorted(meta.items())), indent=1) + "\n")
         run(["git", "-C", r, "add", "-A", "tracks-auto", "auto"])
-        run(["git", "-C", r, "commit", "-q", "-m", f"Backfill: {changed} past automated day(s) (work machine)"])
+        run(["git", "-C", r, "commit", "-q", "-m", f"Backfill ({source}): {changed} past automated day(s) (work machine)"])
         for i in range(4):
             if subprocess.run(["git", "-C", r, "push", "-q", "origin", "HEAD:main"], capture_output=True).returncode == 0:
                 break
@@ -89,4 +94,7 @@ def publish(out: Path) -> int:
 
 
 if __name__ == "__main__":
-    publish(Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / "supercell-backfill")
+    lift = "--lift" in sys.argv
+    args = [x for x in sys.argv[1:] if x != "--lift"]
+    publish(Path(args[0]) if args else Path.home() / ("supercell-lift" if lift else "supercell-backfill"),
+            source="lift" if lift else "backfill")
