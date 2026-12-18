@@ -14,7 +14,8 @@
   --tor: #e34948;      /* tornadic (categorical slot 8) */
   --torpath: #0b0b0b;  /* tornado damage path: heavy ink line */
   --edge: #e00000;     /* automated tracks: start/end likely cut off (dashed outline; not the tornadic color) */
-  --report: #d40000;   /* AI part: SPC preliminary tornado report (upside-down triangle) */
+  --report: #d40000;
+  --platform: #1a7f37;  /* AI part: LIFT field platform sites (X) */   /* AI part: SPC preliminary tornado report (upside-down triangle) */
   --accent: #2a78d6;
   --az-nodata: #b9b7b0;
   --w-tor: #d1131b; --w-svr: #e08a00; --w-sps: #a07a3c;   /* NWS warning colors: tornado red, severe orange, statement tan */
@@ -417,7 +418,7 @@ body.auto-mode .ai-na > * { pointer-events: none; }
 .legend .sw.edge { border-color: var(--nontor); outline: 1.5px dashed var(--edge); outline-offset: 2.5px; margin: 0 5px; }
 .legend .sw.report { width: 0; height: 0; border: none; border-left: 6px solid transparent; border-right: 6px solid transparent;
   border-top: 11px solid var(--report); margin: 0 3px; }
-.tor-report { pointer-events: none; }
+.tor-report, .lift-site { pointer-events: none; }
 .tr-tri { width: 16px; height: 15px; transform-origin: 8px 7px; transition: transform 0.12s ease, filter 0.12s ease; }
 .tr-tri svg { display: block; }
 .tr-tri.unpaired { opacity: 0.3; }

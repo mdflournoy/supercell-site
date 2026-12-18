@@ -431,6 +431,32 @@
           .on("mouseover", () => scList.forEach((si) => highlight(si, true))).on("mouseout", () => scList.forEach((si) => highlight(si, false))).addTo(layer));
       }
     }
+    // AI part, LIFT field case picked: the box(es) the model ran on (dashed gray) and the platform sites
+    const liftC = AUTO && dayOnly != null && C[dayOnly].auto && C[dayOnly].auto.source === "lift" ? C[dayOnly].auto : null;
+    if (liftC) {
+      for (const [la0, la1, lo0, lo1] of liftC.boxes || [])
+        L.polyline([[la0, lo0], [la0, lo1], [la1, lo1], [la1, lo0], [la0, lo0]], { renderer, color: css("--muted"), weight: 1.6, opacity: 0.85,
+          dashArray: "6 5", interactive: false }).addTo(layer);
+      if ($("showPlat").checked) {
+        const sites = new Map();
+        for (const p of liftC.platforms || []) {
+          const k = `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`;
+          if (!sites.has(k)) sites.set(k, []);
+          sites.get(k).push(p);
+        }
+        const xIcon = `<svg width="14" height="14" viewBox="0 0 14 14"><path d="M2.5 2.5 L11.5 11.5 M11.5 2.5 L2.5 11.5" stroke="${surface}" stroke-width="4.2" stroke-linecap="round"/><path d="M2.5 2.5 L11.5 11.5 M11.5 2.5 L2.5 11.5" stroke="${css("--platform")}" stroke-width="2.3" stroke-linecap="round"/></svg>`;
+        for (const ps of sites.values()) {
+          const { lat, lon } = ps[0];
+          L.marker([lat, lon], { icon: L.divIcon({ className: "lift-site", html: xIcon, iconSize: null, iconAnchor: [7, 7] }),
+            interactive: false, keyboard: false, pane: "trkLabels" }).addTo(layer);
+          const rows = ps.sort((x, y) => (x.t0 || 0) - (y.t0 || 0)).map((p) =>
+            `<b>${p.i}</b> ${p.t0 ? fmtHM(p.t0) : ""}${p.t1 ? `–${fmtHM(p.t1)}` : ""}${p.scan ? ` · ${p.scan}` : ""}${p.sc ? ` · ${p.sc}` : ""}`).join("<br>");
+          L.circleMarker([lat, lon], { renderer, radius: 8, color: surface, weight: 0, opacity: 0, fillColor: surface, fillOpacity: 0.01, _r: 8 })
+            .bindTooltip(`<b>LIFT platform site</b> (${lat.toFixed(3)}, ${lon.toFixed(3)})<br>${rows}`, { className: "mt-tip", sticky: true, direction: "top", offset: [0, -8] })
+            .addTo(layer);
+        }
+      }
+    }
     // AI part: SPC preliminary tornado reports, red upside-down triangles; paired ones belong to a mesocyclone
     if (showPaths && AUTO && D.reports) {
       const tri = `<svg width="16" height="15" viewBox="0 0 16 15"><path d="M1.5 1.5 H14.5 L8 13.5 Z" fill="${css("--report")}" stroke="${surface}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
@@ -670,6 +696,8 @@
   }
   function radarUI() {
     const ok = RADAR.pick != null;
+    // LIFT field cases: the Platforms toggle exists only while one is picked
+    $("platLbl").hidden = !(AUTO && ok && C[RADAR.pick].auto && C[RADAR.pick].auto.source === "lift");
     $("showSpc").disabled = !ok;
     if (!ok) $("showSpc").checked = false;
     $("spcLbl").classList.toggle("is-off", !ok);
@@ -1749,6 +1777,7 @@
   ["warnSps", "warnSvr", "warnTor"].forEach((id) => $(id).addEventListener("change", () => { warnUI(); render(); }));
   // SPC Outlook: off at load, only for a single picked day
   $("showSpc").checked = false;
+  $("showPlat").addEventListener("change", () => render());
   $("showSpc").addEventListener("change", async () => {
     if ($("showSpc").checked) await loadSpc();
     radarUI();

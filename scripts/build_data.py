@@ -212,6 +212,27 @@ def main() -> None:
         for c in cases:
             rec = days_meta.get(c["file"][:8], {})
             c["auto"] = {k: rec.get(k) for k in ("status", "max_cat", "areas", "source", "region", "case") if k in rec}
+            if rec.get("source") == "lift":
+                # LIFT field cases: the box(es) the model ran on (auto/areas/<day>.geojson) and the platform sites
+                day = c["file"][:8]
+                af = Path("auto/areas") / f"{day}.geojson"
+                if af.exists():
+                    boxes = []
+                    for f in json.loads(af.read_text())["features"]:
+                        g = f["geometry"]
+                        polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+                        for poly in polys:
+                            xs = [p[0] for p in poly[0]]; ys = [p[1] for p in poly[0]]
+                            boxes.append([round(min(ys), 3), round(max(ys), 3), round(min(xs), 3), round(max(xs), 3)])
+                    c["auto"]["boxes"] = boxes
+                lf = Path("ml/static/lift_days.json")
+                if lf.exists():
+                    dep = json.loads(lf.read_text()).get(day, {}).get("deployments", [])
+                    c["auto"]["platforms"] = [
+                        {"i": d["instrument"], "lat": d["lat"], "lon": d["lon"], "sc": d.get("supercell"), "scan": d.get("scan"),
+                         "t0": int(datetime.fromisoformat(d["start"].replace("Z", "+00:00")).timestamp()) if d.get("start") else None,
+                         "t1": int(datetime.fromisoformat(d["end"].replace("Z", "+00:00")).timestamp()) if d.get("end") else None}
+                        for d in dep if "lat" in d]
         order = sorted(range(len(cases)), key=lambda i: cases[i]["date"])
         new_of = {old: new for new, old in enumerate(order)}
         cases = [cases[i] for i in order]
