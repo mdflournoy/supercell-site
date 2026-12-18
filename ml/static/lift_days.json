@@ -1,0 +1,4421 @@
+{
+ "20240425": {
+  "label": "2024-04-25 | Case 2 (C02) | 2024 IOP1 | Supercells 01",
+  "deployments": [
+   {
+    "instrument": "Lidar",
+    "supercell": "ENV",
+    "start": "2024-04-25T21:45:20Z",
+    "end": "2024-04-25T21:58:30Z",
+    "lat": 37.80535,
+    "lon": -100.3202,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "S01",
+    "start": "2024-04-25T23:37:55Z",
+    "end": "2024-04-25T23:59:55Z",
+    "lat": 38.36532,
+    "lon": -101.3477,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2024-04-25T20:51:44Z",
+    "end": "2024-04-26T00:39:57Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2024-04-25T15:49:37Z",
+    "end": "2024-04-26T01:49:02Z"
+   },
+   {
+    "instrument": "MM_probe2",
+    "start": "2024-04-25T17:54:30Z",
+    "end": "2024-04-26T01:48:22Z"
+   }
+  ]
+ },
+ "20240427": {
+  "label": "2024-04-27 | Case 2 (C02) | 2024 IOP2 | Supercells 02, 03",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "02, 03",
+    "start": "2024-04-27T20:23:00Z",
+    "end": "2024-04-27T20:33:00Z",
+    "lat": 33.95554,
+    "lon": -98.89971,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "02, 03",
+    "start": "2024-04-27T20:58:00Z",
+    "end": "2024-04-27T20:59:00Z",
+    "lat": 34.07878,
+    "lon": -99.01091,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "02, 03",
+    "start": "2024-04-27T21:45:00Z",
+    "end": "2024-04-27T21:49:00Z",
+    "lat": 33.8489,
+    "lon": -98.83873,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "02, 03",
+    "start": "2024-04-27T22:11:00Z",
+    "end": "2024-04-27T22:19:00Z",
+    "lat": 33.93148,
+    "lon": -98.83658,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "02, 03",
+    "start": "2024-04-27T22:22:00Z",
+    "end": "2024-04-27T22:26:00Z",
+    "lat": 33.92892,
+    "lon": -98.83432,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "02, 03",
+    "start": "2024-04-27T22:26:00Z",
+    "end": "2024-04-27T22:40:00Z",
+    "lat": 33.92892,
+    "lon": -98.83432,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "02, 03",
+    "start": "2024-04-27T23:07:00Z",
+    "end": "2024-04-27T23:16:00Z",
+    "lat": 33.98578,
+    "lon": -98.67305,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "02, 03",
+    "start": "2024-04-27T23:18:00Z",
+    "end": "2024-04-27T23:23:00Z",
+    "lat": 33.98578,
+    "lon": -98.67305,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "02, 03",
+    "start": "2024-04-27T23:24:00Z",
+    "end": "2024-04-27T23:29:00Z",
+    "lat": 33.98578,
+    "lon": -98.67305,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "02, 03",
+    "start": "2024-04-27T20:29:00Z",
+    "end": "2024-04-27T20:29:00Z",
+    "lat": 33.96626,
+    "lon": -98.90368,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "02, 03",
+    "start": "2024-04-27T20:58:00Z",
+    "end": "2024-04-27T21:05:00Z",
+    "lat": 34.07896,
+    "lon": -99.00979,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "02, 03",
+    "start": "2024-04-27T21:48:00Z",
+    "end": "2024-04-27T21:48:00Z",
+    "lat": 33.84572,
+    "lon": -98.83915,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "02, 03",
+    "start": "2024-04-27T22:17:00Z",
+    "end": "2024-04-27T22:43:00Z",
+    "lat": 33.92892,
+    "lon": -98.83432,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "02, 03",
+    "start": "2024-04-27T23:08:00Z",
+    "end": "2024-04-27T23:28:00Z",
+    "lat": 33.99682,
+    "lon": -98.67228,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "NSI",
+    "start": "2024-04-27T18:21:30Z",
+    "end": "2024-04-27T18:30:40Z",
+    "lat": 34.6512,
+    "lon": -99.52694,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "NSI",
+    "start": "2024-04-27T18:34:30Z",
+    "end": "2024-04-27T18:55:40Z",
+    "lat": 34.63772,
+    "lon": -99.49186,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "02, 03",
+    "start": "2024-04-27T20:26:40Z",
+    "end": "2024-04-27T20:55:03Z",
+    "lat": 34.0335,
+    "lon": -98.83678,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "02, 03",
+    "start": "2024-04-27T21:09:18Z",
+    "end": "2024-04-27T21:20:20Z",
+    "lat": 34.09072,
+    "lon": -98.95394,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "02, 03",
+    "start": "2024-04-27T21:37:23Z",
+    "end": "2024-04-27T22:15:22Z",
+    "lat": 33.91106,
+    "lon": -98.88256,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "02, 03",
+    "start": "2024-04-27T22:16:02Z",
+    "end": "2024-04-27T22:23:45Z",
+    "lat": 33.91103,
+    "lon": -98.88255,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "02, 03",
+    "start": "2024-04-27T22:24:04Z",
+    "end": "2024-04-27T22:29:02Z",
+    "lat": 33.91106,
+    "lon": -98.88258,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "02, 03",
+    "start": "2024-04-27T23:29:00Z",
+    "end": "2024-04-27T23:45:33Z",
+    "lat": 34.17371,
+    "lon": -98.56801,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "02, 03",
+    "start": "2024-04-27T23:46:02Z",
+    "end": "2024-04-27T23:49:40Z",
+    "lat": 34.17371,
+    "lon": -98.56802,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2024-04-27T17:00:40Z",
+    "end": "2024-04-28T02:06:01Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2024-04-27T14:38:48Z",
+    "end": "2024-04-28T02:33:38Z"
+   },
+   {
+    "instrument": "MM_probe2",
+    "start": "2024-04-27T15:01:33Z",
+    "end": "2024-04-28T02:31:07Z"
+   }
+  ]
+ },
+ "20240430": {
+  "label": "2024_04_30-C03  (IOP3)",
+  "deployments": [
+   {
+    "instrument": "Lidar",
+    "supercell": "04",
+    "start": "2024-05-01T00:11:21Z",
+    "end": "2024-05-01T00:30:21Z",
+    "lat": 37.2836,
+    "lon": -96.77062,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "04",
+    "start": "2024-05-01T00:31:10Z",
+    "end": "2024-05-01T00:34:10Z",
+    "lat": 37.2836,
+    "lon": -96.77062,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2024-04-30T19:58:32Z",
+    "end": "2024-05-01T00:43:33Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2024-04-30T19:48:49Z",
+    "end": "2024-05-01T02:03:54Z"
+   },
+   {
+    "instrument": "MM_probe2",
+    "start": "2024-04-30T20:57:24Z",
+    "end": "2024-05-01T01:59:07Z"
+   }
+  ]
+ },
+ "20240501": {
+  "label": "2024_05_01-C04  (IOP4)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "05, 06",
+    "start": "2024-05-02T01:19:00Z",
+    "end": "2024-05-02T01:24:00Z",
+    "lat": 38.67411,
+    "lon": -100.32817,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "05, 06",
+    "start": "2024-05-02T01:26:00Z",
+    "end": "2024-05-02T01:38:00Z",
+    "lat": 38.67411,
+    "lon": -100.32817,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "05, 06",
+    "start": "2024-05-02T01:21:00Z",
+    "end": "2024-05-02T01:40:00Z",
+    "lat": 38.67614,
+    "lon": -100.32733,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "05, 06",
+    "start": "2024-05-01T22:54:44Z",
+    "end": "2024-05-01T23:01:00Z",
+    "lat": 38.6144,
+    "lon": -100.5058,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "05, 06",
+    "start": "2024-05-01T23:12:00Z",
+    "end": "2024-05-01T23:18:35Z",
+    "lat": 38.69351,
+    "lon": -100.5041,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "05, 06",
+    "start": "2024-05-01T23:19:05Z",
+    "end": "2024-05-01T23:26:43Z",
+    "lat": 38.6935,
+    "lon": -100.5041,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "05, 06",
+    "start": "2024-05-02T00:02:46Z",
+    "end": "2024-05-02T00:22:12Z",
+    "lat": 38.67444,
+    "lon": -100.5056,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "05, 06",
+    "start": "2024-05-02T00:22:51Z",
+    "end": "2024-05-02T00:38:32Z",
+    "lat": 38.67444,
+    "lon": -100.5056,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "05, 06",
+    "start": "2024-05-02T00:39:01Z",
+    "end": "2024-05-02T01:05:01Z",
+    "lat": 38.67444,
+    "lon": -100.5058,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "05, 06",
+    "start": "2024-05-02T01:23:15Z",
+    "end": "2024-05-02T01:46:44Z",
+    "lat": 38.66208,
+    "lon": -100.3317,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "05, 06",
+    "start": "2024-05-02T02:04:04Z",
+    "end": "2024-05-02T02:21:10Z",
+    "lat": 38.63902,
+    "lon": -100.1252,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2024-05-01T17:43:10Z",
+    "end": "2024-05-02T03:29:59Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2024-05-01T18:41:36Z",
+    "end": "2024-05-02T03:33:42Z"
+   },
+   {
+    "instrument": "MM_probe2",
+    "start": "2024-05-01T20:06:55Z",
+    "end": "2024-05-02T03:38:21Z"
+   }
+  ]
+ },
+ "20240502": {
+  "label": "2024_05_02-C05  (TTU1)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "07",
+    "start": "2024-05-02T23:02:00Z",
+    "end": "2024-05-02T23:08:00Z",
+    "lat": 33.18837,
+    "lon": -99.91257,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "07",
+    "start": "2024-05-03T00:26:00Z",
+    "end": "2024-05-03T00:31:00Z",
+    "lat": 32.5656,
+    "lon": -99.84704,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "07",
+    "start": "2024-05-03T00:50:00Z",
+    "end": "2024-05-03T00:57:00Z",
+    "lat": 32.50013,
+    "lon": -99.81299,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "07",
+    "start": "2024-05-03T01:34:00Z",
+    "end": "2024-05-03T01:41:00Z",
+    "lat": 32.38694,
+    "lon": -99.65869,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "07",
+    "start": "2024-05-03T00:51:00Z",
+    "end": "2024-05-03T00:56:00Z",
+    "lat": 32.51237,
+    "lon": -99.81203,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "07",
+    "start": "2024-05-03T01:33:00Z",
+    "end": "2024-05-03T01:40:00Z",
+    "lat": 32.3876,
+    "lon": -99.6567,
+    "scan": "PPI"
+   }
+  ]
+ },
+ "20240506": {
+  "label": "2024_05_06-C06  (IOP5)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "08, 09",
+    "start": "2024-05-06T22:27:00Z",
+    "end": "2024-05-06T22:31:00Z",
+    "lat": 35.99302,
+    "lon": -98.75815,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "08, 09",
+    "start": "2024-05-06T22:42:00Z",
+    "end": "2024-05-06T22:52:00Z",
+    "lat": 35.90716,
+    "lon": -98.66855,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "08, 09",
+    "start": "2024-05-06T22:53:00Z",
+    "end": "2024-05-06T22:57:00Z",
+    "lat": 35.90716,
+    "lon": -98.66855,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "08, 09",
+    "start": "2024-05-06T23:40:00Z",
+    "end": "2024-05-06T23:50:00Z",
+    "lat": 35.94359,
+    "lon": -98.45854,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "08, 09",
+    "start": "2024-05-06T23:51:00Z",
+    "end": "2024-05-06T23:55:00Z",
+    "lat": 35.94359,
+    "lon": -98.45854,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "08, 09",
+    "start": "2024-05-07T01:07:00Z",
+    "end": "2024-05-07T01:19:00Z",
+    "lat": 35.70643,
+    "lon": -98.24257,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "08, 09",
+    "start": "2024-05-07T01:35:00Z",
+    "end": "2024-05-07T01:41:00Z",
+    "lat": 35.6855,
+    "lon": -98.11874,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "08, 09",
+    "start": "2024-05-06T22:27:00Z",
+    "end": "2024-05-06T22:30:00Z",
+    "lat": 35.99257,
+    "lon": -98.75775,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "08, 09",
+    "start": "2024-05-06T22:42:00Z",
+    "end": "2024-05-06T22:47:00Z",
+    "lat": 35.90682,
+    "lon": -98.66824,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "08, 09",
+    "start": "2024-05-06T23:41:00Z",
+    "end": "2024-05-06T23:56:00Z",
+    "lat": 35.9366,
+    "lon": -98.45853,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "08, 09",
+    "start": "2024-05-07T01:02:00Z",
+    "end": "2024-05-07T01:02:00Z",
+    "lat": 35.70586,
+    "lon": -98.24256,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "08, 09",
+    "start": "2024-05-06T22:26:35Z",
+    "end": "2024-05-06T22:42:02Z",
+    "lat": 36.03656,
+    "lon": -98.76093,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "08, 09",
+    "start": "2024-05-06T23:51:11Z",
+    "end": "2024-05-06T23:57:09Z",
+    "lat": 35.97136,
+    "lon": -98.47359,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "08, 09",
+    "start": "2024-05-07T00:36:46Z",
+    "end": "2024-05-07T01:10:25Z",
+    "lat": 35.6891,
+    "lon": -98.35109,
+    "scan": "VAD"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "08, 09",
+    "start": "2024-05-07T01:11:17Z",
+    "end": "2024-05-07T01:19:30Z",
+    "lat": 35.68915,
+    "lon": -98.3511,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2024-05-06T16:42:30Z",
+    "end": "2024-05-07T03:28:36Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2024-05-06T16:55:59Z",
+    "end": "2024-05-07T03:35:05Z"
+   },
+   {
+    "instrument": "MM_probe2",
+    "start": "2024-05-06T17:21:02Z",
+    "end": "2024-05-07T02:38:12Z"
+   }
+  ]
+ },
+ "20240519": {
+  "label": "2024_05_19-C07  (IOP6)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "10, 11",
+    "start": "2024-05-19T23:27:00Z",
+    "end": "2024-05-19T23:46:00Z",
+    "lat": 35.64049,
+    "lon": -99.34155,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "10, 11",
+    "start": "2024-05-19T23:47:00Z",
+    "end": "2024-05-19T23:53:00Z",
+    "lat": 35.64049,
+    "lon": -99.34155,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "10, 11",
+    "start": "2024-05-19T23:54:00Z",
+    "end": "2024-05-19T23:57:00Z",
+    "lat": 35.64049,
+    "lon": -99.34155,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "10, 11",
+    "start": "2024-05-19T23:58:00Z",
+    "end": "2024-05-20T00:03:00Z",
+    "lat": 35.64049,
+    "lon": -99.34155,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "10, 11",
+    "start": "2024-05-20T00:32:00Z",
+    "end": "2024-05-20T00:36:00Z",
+    "lat": 35.66742,
+    "lon": -98.95279,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "10, 11",
+    "start": "2024-05-20T00:37:00Z",
+    "end": "2024-05-20T00:38:00Z",
+    "lat": 35.66742,
+    "lon": -98.95279,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "10, 11",
+    "start": "2024-05-20T00:48:00Z",
+    "end": "2024-05-20T00:51:00Z",
+    "lat": 35.66749,
+    "lon": -98.82513,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "10, 11",
+    "start": "2024-05-20T00:55:00Z",
+    "end": "2024-05-20T00:55:00Z",
+    "lat": 35.64489,
+    "lon": -98.82736,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "10, 11",
+    "start": "2024-05-20T01:48:00Z",
+    "end": "2024-05-20T01:53:00Z",
+    "lat": 35.57544,
+    "lon": -98.22481,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "10, 11",
+    "start": "2024-05-19T23:26:00Z",
+    "end": "2024-05-20T00:03:00Z",
+    "lat": 35.6401,
+    "lon": -99.34155,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "10, 11",
+    "start": "2024-05-20T00:32:00Z",
+    "end": "2024-05-20T00:39:00Z",
+    "lat": 35.6674,
+    "lon": -98.95096,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "10, 11",
+    "start": "2024-05-20T00:49:00Z",
+    "end": "2024-05-20T00:51:00Z",
+    "lat": 35.6675,
+    "lon": -98.8239,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "10, 11",
+    "start": "2024-05-20T01:49:00Z",
+    "end": "2024-05-20T01:53:00Z",
+    "lat": 35.57586,
+    "lon": -98.22482,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "10, 11",
+    "start": "2024-05-19T22:46:06Z",
+    "end": "2024-05-19T23:00:33Z",
+    "lat": 35.84104,
+    "lon": -99.44725,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "10, 11",
+    "start": "2024-05-19T23:33:40Z",
+    "end": "2024-05-19T23:49:58Z",
+    "lat": 35.66282,
+    "lon": -99.27047,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "10, 11",
+    "start": "2024-05-19T23:50:30Z",
+    "end": "2024-05-19T23:57:57Z",
+    "lat": 35.66288,
+    "lon": -99.27047,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "10, 11",
+    "start": "2024-05-19T23:58:10Z",
+    "end": "2024-05-20T00:02:50Z",
+    "lat": 35.66294,
+    "lon": -99.27043,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "10, 11",
+    "start": "2024-05-20T00:26:44Z",
+    "end": "2024-05-20T00:36:25Z",
+    "lat": 35.64372,
+    "lon": -98.96004,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "10, 11",
+    "start": "2024-05-20T00:36:41Z",
+    "end": "2024-05-20T00:38:25Z",
+    "lat": 35.64371,
+    "lon": -98.96002,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "10, 11",
+    "start": "2024-05-20T00:38:41Z",
+    "end": "2024-05-20T00:40:54Z",
+    "lat": 35.64369,
+    "lon": -98.96002,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "10, 11",
+    "start": "2024-05-20T00:41:05Z",
+    "end": "2024-05-20T00:42:04Z",
+    "lat": 35.6437,
+    "lon": -98.96002,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "10, 11",
+    "start": "2024-05-20T01:33:22Z",
+    "end": "2024-05-20T01:39:17Z",
+    "lat": 35.58018,
+    "lon": -98.29558,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "10, 11",
+    "start": "2024-05-20T01:39:41Z",
+    "end": "2024-05-20T01:48:57Z",
+    "lat": 35.57988,
+    "lon": -98.29572,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2024-05-19T20:08:41Z",
+    "end": "2024-05-20T02:55:53Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2024-05-19T16:47:46Z",
+    "end": "2024-05-20T02:09:23Z"
+   },
+   {
+    "instrument": "MM_probe2",
+    "start": "2024-05-19T15:54:53Z",
+    "end": "2024-05-20T02:59:24Z"
+   }
+  ]
+ },
+ "20240523": {
+  "label": "2024_05_23-C08  (IOP7)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "12, 13",
+    "start": "2024-05-23T22:42:00Z",
+    "end": "2024-05-23T22:42:00Z",
+    "lat": 34.68302,
+    "lon": -99.93297,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "12, 13",
+    "start": "2024-05-23T22:48:00Z",
+    "end": "2024-05-23T22:54:00Z",
+    "lat": 34.69897,
+    "lon": -99.92993,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "12, 13",
+    "start": "2024-05-23T22:54:00Z",
+    "end": "2024-05-23T23:00:00Z",
+    "lat": 34.69897,
+    "lon": -99.92993,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "12, 13",
+    "start": "2024-05-23T23:00:00Z",
+    "end": "2024-05-23T23:01:00Z",
+    "lat": 34.69897,
+    "lon": -99.92993,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "12, 13",
+    "start": "2024-05-23T23:02:00Z",
+    "end": "2024-05-23T23:02:00Z",
+    "lat": 34.69897,
+    "lon": -99.92993,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "12, 13",
+    "start": "2024-05-23T23:03:00Z",
+    "end": "2024-05-23T23:07:00Z",
+    "lat": 34.69897,
+    "lon": -99.92993,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "12, 13",
+    "start": "2024-05-23T23:07:00Z",
+    "end": "2024-05-23T23:11:00Z",
+    "lat": 34.69897,
+    "lon": -99.92993,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "12, 13",
+    "start": "2024-05-24T00:15:00Z",
+    "end": "2024-05-24T00:18:00Z",
+    "lat": 34.56513,
+    "lon": -99.56733,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "12, 13",
+    "start": "2024-05-24T00:18:00Z",
+    "end": "2024-05-24T00:21:00Z",
+    "lat": 34.56512,
+    "lon": -99.56701,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "12, 13",
+    "start": "2024-05-24T00:23:00Z",
+    "end": "2024-05-24T00:25:00Z",
+    "lat": 34.57881,
+    "lon": -99.56148,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "12, 13",
+    "start": "2024-05-24T00:27:00Z",
+    "end": "2024-05-24T00:35:00Z",
+    "lat": 34.58702,
+    "lon": -99.56145,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "12, 13",
+    "start": "2024-05-24T00:35:00Z",
+    "end": "2024-05-24T00:36:00Z",
+    "lat": 34.58702,
+    "lon": -99.56145,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "12, 13",
+    "start": "2024-05-23T22:46:00Z",
+    "end": "2024-05-23T23:10:00Z",
+    "lat": 34.69812,
+    "lon": -99.92994,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "12, 13",
+    "start": "2024-05-24T00:10:00Z",
+    "end": "2024-05-24T00:14:00Z",
+    "lat": 34.56516,
+    "lon": -99.56676,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "12, 13",
+    "start": "2024-05-24T00:15:00Z",
+    "end": "2024-05-24T00:16:00Z",
+    "lat": 34.56516,
+    "lon": -99.56676,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "12, 13",
+    "start": "2024-05-24T00:17:00Z",
+    "end": "2024-05-24T00:19:00Z",
+    "lat": 34.56516,
+    "lon": -99.56676,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "12, 13",
+    "start": "2024-05-24T00:24:00Z",
+    "end": "2024-05-24T00:26:00Z",
+    "lat": 34.57959,
+    "lon": -99.56148,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "12, 13",
+    "start": "2024-05-24T00:28:00Z",
+    "end": "2024-05-24T00:36:00Z",
+    "lat": 34.58208,
+    "lon": -99.56144,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "12, 13",
+    "start": "2024-05-23T21:59:10Z",
+    "end": "2024-05-23T22:39:00Z",
+    "lat": 34.68202,
+    "lon": -99.9338,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "12, 13",
+    "start": "2024-05-23T22:40:10Z",
+    "end": "2024-05-23T22:41:49Z",
+    "lat": 34.68309,
+    "lon": -99.93296,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "12, 13",
+    "start": "2024-05-23T22:42:01Z",
+    "end": "2024-05-23T22:52:50Z",
+    "lat": 34.68311,
+    "lon": -99.93291,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "12, 13",
+    "start": "2024-05-23T23:09:30Z",
+    "end": "2024-05-23T23:15:41Z",
+    "lat": 34.65235,
+    "lon": -99.77141,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "12, 13",
+    "start": "2024-05-24T00:14:10Z",
+    "end": "2024-05-24T00:46:18Z",
+    "lat": 34.47882,
+    "lon": -99.44694,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "12, 13",
+    "start": "2024-05-24T01:00:10Z",
+    "end": "2024-05-24T01:05:24Z",
+    "lat": 34.52175,
+    "lon": -99.33402,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "12, 13",
+    "start": "2024-05-24T01:17:15Z",
+    "end": "2024-05-24T01:23:34Z",
+    "lat": 34.56524,
+    "lon": -99.23065,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2024-05-23T16:26:44Z",
+    "end": "2024-05-24T02:41:14Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2024-05-23T21:45:46Z",
+    "end": "2024-05-24T03:42:19Z"
+   },
+   {
+    "instrument": "MM_probe2",
+    "start": "2024-05-23T19:44:49Z",
+    "end": "2024-05-24T03:36:51Z"
+   }
+  ]
+ },
+ "20240530": {
+  "label": "2024_05_30-C09  (IOP9)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "14, 15, 16",
+    "start": "2024-05-30T21:58:00Z",
+    "end": "2024-05-30T22:13:00Z",
+    "lat": 33.54694,
+    "lon": -102.82257,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "14, 15, 16",
+    "start": "2024-05-30T23:33:00Z",
+    "end": "2024-05-30T23:37:00Z",
+    "lat": 32.8423,
+    "lon": -102.63838,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "14, 15, 16",
+    "start": "2024-05-30T23:38:00Z",
+    "end": "2024-05-30T23:43:00Z",
+    "lat": 32.8423,
+    "lon": -102.63838,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "14, 15, 16",
+    "start": "2024-05-30T22:57:50Z",
+    "end": "2024-05-30T23:06:13Z",
+    "lat": 32.94773,
+    "lon": -102.8127,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "14, 15, 16",
+    "start": "2024-05-30T23:25:48Z",
+    "end": "2024-05-30T23:42:27Z",
+    "lat": 32.84221,
+    "lon": -102.6418,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "14, 15, 16",
+    "start": "2024-05-31T00:06:54Z",
+    "end": "2024-05-31T00:32:25Z",
+    "lat": 32.68956,
+    "lon": -102.5109,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "14, 15, 16",
+    "start": "2024-05-31T00:59:44Z",
+    "end": "2024-05-31T01:15:50Z",
+    "lat": 32.72667,
+    "lon": -102.8478,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2024-05-30T19:38:25Z",
+    "end": "2024-05-31T03:35:34Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2024-05-30T19:20:31Z",
+    "end": "2024-05-31T02:40:19Z"
+   },
+   {
+    "instrument": "MM_probe2",
+    "start": "2024-05-30T18:25:16Z",
+    "end": "2024-05-31T03:14:03Z"
+   }
+  ]
+ },
+ "20240602": {
+  "label": "2024_06_02-C10  (TTU5)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "17",
+    "start": "2024-06-03T00:30:00Z",
+    "end": "2024-06-03T00:33:00Z",
+    "lat": 34.64649,
+    "lon": -101.54985,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "17",
+    "start": "2024-06-03T00:47:00Z",
+    "end": "2024-06-03T00:53:00Z",
+    "lat": 34.59862,
+    "lon": -101.43631,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "17",
+    "start": "2024-06-03T00:54:00Z",
+    "end": "2024-06-03T00:56:00Z",
+    "lat": 34.59862,
+    "lon": -101.43631,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "17",
+    "start": "2024-06-03T00:57:00Z",
+    "end": "2024-06-03T01:04:00Z",
+    "lat": 34.59862,
+    "lon": -101.43631,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "17",
+    "start": "2024-06-03T01:21:00Z",
+    "end": "2024-06-03T01:23:00Z",
+    "lat": 34.47124,
+    "lon": -101.27779,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "17",
+    "start": "2024-06-03T01:24:00Z",
+    "end": "2024-06-03T01:24:00Z",
+    "lat": 34.47124,
+    "lon": -101.27779,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "17",
+    "start": "2024-06-03T01:25:00Z",
+    "end": "2024-06-03T01:26:00Z",
+    "lat": 34.47124,
+    "lon": -101.27779,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "17",
+    "start": "2024-06-03T01:28:00Z",
+    "end": "2024-06-03T01:29:00Z",
+    "lat": 34.47124,
+    "lon": -101.27779,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "17",
+    "start": "2024-06-03T01:31:00Z",
+    "end": "2024-06-03T01:35:00Z",
+    "lat": 34.47124,
+    "lon": -101.27779,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "17",
+    "start": "2024-06-03T01:46:00Z",
+    "end": "2024-06-03T01:51:00Z",
+    "lat": 34.4649,
+    "lon": -101.15508,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "17",
+    "start": "2024-06-03T01:53:00Z",
+    "end": "2024-06-03T02:00:00Z",
+    "lat": 34.4649,
+    "lon": -101.15508,
+    "scan": "RHI"
+   }
+  ]
+ },
+ "20240616": {
+  "label": "2024_06_16-C11  (NSSL)",
+  "deployments": [
+   {
+    "instrument": "Lidar",
+    "supercell": "18",
+    "start": "2024-06-16T23:55:30Z",
+    "end": "2024-06-17T00:16:56Z",
+    "lat": 40.1047,
+    "lon": -100.6056,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "18",
+    "start": "2024-06-17T01:15:45Z",
+    "end": "2024-06-17T01:33:40Z",
+    "lat": 40.11422,
+    "lon": -100.8155,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "18",
+    "start": "2024-06-17T01:34:43Z",
+    "end": "2024-06-17T01:43:06Z",
+    "lat": 40.11422,
+    "lon": -100.8155,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2024-06-16T15:51:31Z",
+    "end": "2024-06-17T03:06:37Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2024-06-16T20:49:39Z",
+    "end": "2024-06-17T03:45:42Z"
+   },
+   {
+    "instrument": "MM_probe2",
+    "start": "2024-06-16T15:54:30Z",
+    "end": "2024-06-17T03:40:46Z"
+   }
+  ]
+ },
+ "20250404": {
+  "label": "2025_04_04-C12  (NSSL)",
+  "deployments": [
+   {
+    "instrument": "Lidar",
+    "supercell": "19, 20",
+    "start": "2025-04-04T20:09:39Z",
+    "end": "2025-04-04T20:18:27Z",
+    "lat": 33.06605,
+    "lon": -95.50495,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "19, 20",
+    "start": "2025-04-04T20:41:30Z",
+    "end": "2025-04-04T21:00:47Z",
+    "lat": 32.96347,
+    "lon": -95.38244,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "19, 20",
+    "start": "2025-04-04T21:49:46Z",
+    "end": "2025-04-04T21:53:15Z",
+    "lat": 33.00331,
+    "lon": -94.99368,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "19, 20",
+    "start": "2025-04-04T22:08:13Z",
+    "end": "2025-04-04T22:13:20Z",
+    "lat": 32.85735,
+    "lon": -94.95094,
+    "scan": "Stare"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2025-04-04T18:40:52Z",
+    "end": "2025-04-05T00:37:42Z"
+   }
+  ]
+ },
+ "20250424": {
+  "label": "2025_04_24-C13  (IOP4)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "21",
+    "start": "2025-04-24T23:05:00Z",
+    "end": "2025-04-24T23:13:00Z",
+    "lat": 34.25883,
+    "lon": -101.26689,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "21",
+    "start": "2025-04-24T23:13:00Z",
+    "end": "2025-04-24T23:16:00Z",
+    "lat": 34.25883,
+    "lon": -101.26689,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "21",
+    "start": "2025-04-24T23:45:00Z",
+    "end": "2025-04-24T23:45:00Z",
+    "lat": 34.14359,
+    "lon": -101.1523,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "21",
+    "start": "2025-04-24T23:01:00Z",
+    "end": "2025-04-24T23:22:00Z",
+    "lat": 34.25915,
+    "lon": -101.27573,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "21",
+    "start": "2025-04-24T23:45:00Z",
+    "end": "2025-04-24T23:52:00Z",
+    "lat": 34.14335,
+    "lon": -101.15234,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "21",
+    "start": "2025-04-24T22:23:30Z",
+    "end": "2025-04-24T22:27:41Z",
+    "lat": 34.21655,
+    "lon": -101.4292,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "21",
+    "start": "2025-04-24T22:28:16Z",
+    "end": "2025-04-24T22:41:37Z",
+    "lat": 34.21654,
+    "lon": -101.4292,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "21",
+    "start": "2025-04-24T22:56:44Z",
+    "end": "2025-04-24T23:08:36Z",
+    "lat": 34.25908,
+    "lon": -101.2661,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "21",
+    "start": "2025-04-24T23:08:53Z",
+    "end": "2025-04-24T23:20:45Z",
+    "lat": 34.25908,
+    "lon": -101.2662,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "21",
+    "start": "2025-04-24T23:39:13Z",
+    "end": "2025-04-24T23:52:43Z",
+    "lat": 34.14346,
+    "lon": -101.1971,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2025-04-24T16:25:43Z",
+    "end": "2025-04-25T02:05:13Z"
+   }
+  ]
+ },
+ "20250425": {
+  "label": "2025_04_25-C14  (IOP5)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T20:25:00Z",
+    "end": "2025-04-25T20:25:00Z",
+    "lat": 33.98655,
+    "lon": -102.66479,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T20:55:00Z",
+    "end": "2025-04-25T21:04:00Z",
+    "lat": 33.90778,
+    "lon": -102.5575,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T21:04:00Z",
+    "end": "2025-04-25T21:07:00Z",
+    "lat": 33.90778,
+    "lon": -102.5575,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T21:07:00Z",
+    "end": "2025-04-25T21:09:00Z",
+    "lat": 33.90778,
+    "lon": -102.5575,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T21:36:00Z",
+    "end": "2025-04-25T21:55:00Z",
+    "lat": 33.82463,
+    "lon": -102.40107,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T22:17:00Z",
+    "end": "2025-04-25T22:23:00Z",
+    "lat": 33.80026,
+    "lon": -102.24513,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T22:23:00Z",
+    "end": "2025-04-25T22:25:00Z",
+    "lat": 33.80026,
+    "lon": -102.24513,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T22:25:00Z",
+    "end": "2025-04-25T22:29:00Z",
+    "lat": 33.80026,
+    "lon": -102.24513,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T22:41:00Z",
+    "end": "2025-04-25T22:44:00Z",
+    "lat": 33.76479,
+    "lon": -102.17355,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T22:44:00Z",
+    "end": "2025-04-25T22:47:00Z",
+    "lat": 33.76479,
+    "lon": -102.17355,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T22:47:00Z",
+    "end": "2025-04-25T22:50:00Z",
+    "lat": 33.76479,
+    "lon": -102.17355,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T22:50:00Z",
+    "end": "2025-04-25T22:53:00Z",
+    "lat": 33.76479,
+    "lon": -102.17355,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T22:53:00Z",
+    "end": "2025-04-25T22:56:00Z",
+    "lat": 33.76479,
+    "lon": -102.17355,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T23:04:00Z",
+    "end": "2025-04-25T23:07:00Z",
+    "lat": 33.70686,
+    "lon": -102.17426,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T23:07:00Z",
+    "end": "2025-04-25T23:26:00Z",
+    "lat": 33.70686,
+    "lon": -102.17426,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T23:26:00Z",
+    "end": "2025-04-25T23:31:00Z",
+    "lat": 33.70686,
+    "lon": -102.17426,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T23:40:00Z",
+    "end": "2025-04-25T23:48:00Z",
+    "lat": 33.64048,
+    "lon": -102.17512,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-25T23:48:00Z",
+    "end": "2025-04-25T23:48:00Z",
+    "lat": 34.64048,
+    "lon": -102.17512,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "22, 23",
+    "start": "2025-04-26T00:20:00Z",
+    "end": "2025-04-26T00:57:00Z",
+    "lat": 33.5469,
+    "lon": -102.16387,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "22, 23",
+    "start": "2025-04-25T20:10:00Z",
+    "end": "2025-04-25T20:15:00Z",
+    "lat": 34.03294,
+    "lon": -102.7194,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "22, 23",
+    "start": "2025-04-25T20:27:00Z",
+    "end": "2025-04-25T20:40:00Z",
+    "lat": 33.97776,
+    "lon": -102.66491,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "22, 23",
+    "start": "2025-04-25T20:55:00Z",
+    "end": "2025-04-25T21:09:00Z",
+    "lat": 33.90571,
+    "lon": -102.55749,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "22, 23",
+    "start": "2025-04-25T21:38:00Z",
+    "end": "2025-04-25T21:58:00Z",
+    "lat": 33.82473,
+    "lon": -102.4008,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "22, 23",
+    "start": "2025-04-25T22:21:00Z",
+    "end": "2025-04-25T22:29:00Z",
+    "lat": 33.80799,
+    "lon": -102.24417,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "22, 23",
+    "start": "2025-04-25T22:52:00Z",
+    "end": "2025-04-25T22:57:00Z",
+    "lat": 33.76366,
+    "lon": -102.17377,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "22, 23",
+    "start": "2025-04-25T23:06:00Z",
+    "end": "2025-04-25T23:31:00Z",
+    "lat": 33.69889,
+    "lon": -102.1744,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "22, 23",
+    "start": "2025-04-25T23:41:00Z",
+    "end": "2025-04-25T23:56:00Z",
+    "lat": 33.63569,
+    "lon": -102.17517,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "22, 23",
+    "start": "2025-04-26T00:21:00Z",
+    "end": "2025-04-26T01:18:00Z",
+    "lat": 33.54318,
+    "lon": -102.16393,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "22, 23",
+    "start": "2025-04-25T20:05:46Z",
+    "end": "2025-04-25T20:11:32Z",
+    "lat": 34.03359,
+    "lon": -102.7651,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "22, 23",
+    "start": "2025-04-25T20:15:41Z",
+    "end": "2025-04-25T20:23:16Z",
+    "lat": 34.01075,
+    "lon": -102.7379,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "22, 23",
+    "start": "2025-04-25T20:46:30Z",
+    "end": "2025-04-25T20:59:55Z",
+    "lat": 33.92629,
+    "lon": -102.537,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "22, 23",
+    "start": "2025-04-25T21:00:09Z",
+    "end": "2025-04-25T21:10:55Z",
+    "lat": 33.92629,
+    "lon": -102.537,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "22, 23",
+    "start": "2025-04-25T21:25:39Z",
+    "end": "2025-04-25T21:44:19Z",
+    "lat": 33.86886,
+    "lon": -102.4011,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "22, 23",
+    "start": "2025-04-25T21:54:30Z",
+    "end": "2025-04-25T22:01:22Z",
+    "lat": 33.78556,
+    "lon": -102.3644,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "22, 23",
+    "start": "2025-04-25T22:05:57Z",
+    "end": "2025-04-25T22:12:43Z",
+    "lat": 33.80473,
+    "lon": -102.3276,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "22, 23",
+    "start": "2025-04-25T22:23:36Z",
+    "end": "2025-04-25T22:52:35Z",
+    "lat": 33.75405,
+    "lon": -102.2446,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "22, 23",
+    "start": "2025-04-25T23:25:12Z",
+    "end": "2025-04-25T23:36:05Z",
+    "lat": 33.63211,
+    "lon": -102.2641,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "22, 23",
+    "start": "2025-04-25T23:48:25Z",
+    "end": "2025-04-25T23:54:34Z",
+    "lat": 33.60612,
+    "lon": -102.1765,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "22, 23",
+    "start": "2025-04-25T23:54:42Z",
+    "end": "2025-04-26T00:09:30Z",
+    "lat": 33.60613,
+    "lon": -102.1765,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "22, 23",
+    "start": "2025-04-26T00:28:32Z",
+    "end": "2025-04-26T01:17:45Z",
+    "lat": 33.49187,
+    "lon": -102.1618,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2025-04-25T18:14:25Z",
+    "end": "2025-04-26T01:30:46Z"
+   }
+  ]
+ },
+ "20250428": {
+  "label": "2025_04_28-C15  (IOP8)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "24",
+    "start": "2025-04-28T23:42:00Z",
+    "end": "2025-04-28T23:54:00Z",
+    "lat": 34.39202,
+    "lon": -99.08007,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "24",
+    "start": "2025-04-28T23:54:00Z",
+    "end": "2025-04-28T23:55:00Z",
+    "lat": 34.39202,
+    "lon": -99.08007,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "24",
+    "start": "2025-04-29T01:31:00Z",
+    "end": "2025-04-29T01:38:10Z",
+    "lat": 34.47872,
+    "lon": -99.33407,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2025-04-28T17:01:13Z",
+    "end": "2025-04-28T23:59:59Z"
+   }
+  ]
+ },
+ "20250429": {
+  "label": "2025_04_29-C16  (IOP9)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "25",
+    "start": "2025-04-29T21:44:00Z",
+    "end": "2025-04-29T22:22:00Z",
+    "lat": 33.46919,
+    "lon": -99.96035,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "25",
+    "start": "2025-04-29T22:16:10Z",
+    "end": "2025-04-29T22:25:00Z",
+    "lat": 33.58372,
+    "lon": -99.83927,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2025-04-29T23:52:17Z",
+    "end": "2025-04-30T01:01:43Z"
+   }
+  ]
+ },
+ "20250505": {
+  "label": "2025_05_05-C17  (IOP10)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "26",
+    "start": "2025-05-05T22:48:00Z",
+    "end": "2025-05-05T22:56:00Z",
+    "lat": 32.37103,
+    "lon": -102.82728,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "26",
+    "start": "2025-05-05T22:56:00Z",
+    "end": "2025-05-05T23:00:00Z",
+    "lat": 32.37103,
+    "lon": -102.82728,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "26",
+    "start": "2025-05-05T23:00:00Z",
+    "end": "2025-05-05T23:05:00Z",
+    "lat": 32.37103,
+    "lon": -102.82728,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "26",
+    "start": "2025-05-05T23:05:00Z",
+    "end": "2025-05-05T23:24:00Z",
+    "lat": 32.37103,
+    "lon": -102.82728,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "26",
+    "start": "2025-05-05T23:24:00Z",
+    "end": "2025-05-05T23:31:00Z",
+    "lat": 32.37103,
+    "lon": -102.82728,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "26",
+    "start": "2025-05-05T23:31:00Z",
+    "end": "2025-05-05T23:31:00Z",
+    "lat": 32.37103,
+    "lon": -102.82728,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "26",
+    "start": "2025-05-05T23:56:00Z",
+    "end": "2025-05-05T23:59:00Z",
+    "lat": 32.48705,
+    "lon": -102.60201,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "26",
+    "start": "2025-05-05T23:59:00Z",
+    "end": "2025-05-06T00:01:00Z",
+    "lat": 32.48705,
+    "lon": -102.60201,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "26",
+    "start": "2025-05-05T22:56:00Z",
+    "end": "2025-05-05T23:00:00Z",
+    "lat": 32.37061,
+    "lon": -102.82509,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "26",
+    "start": "2025-05-05T22:53:52Z",
+    "end": "2025-05-05T23:24:37Z",
+    "lat": 32.37848,
+    "lon": -102.8686,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "26",
+    "start": "2025-05-05T23:43:57Z",
+    "end": "2025-05-05T23:52:43Z",
+    "lat": 32.49134,
+    "lon": -102.6741,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2025-05-05T18:09:01Z",
+    "end": "2025-05-06T01:49:23Z"
+   }
+  ]
+ },
+ "20250518": {
+  "label": "2025_05_18-C18  (IOP12)",
+  "deployments": [
+   {
+    "instrument": "Ka2",
+    "supercell": "27",
+    "start": "2025-05-18T23:08:00Z",
+    "end": "2025-05-18T23:23:00Z",
+    "lat": 36.12999,
+    "lon": -99.63199,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "27",
+    "start": "2025-05-18T23:23:00Z",
+    "end": "2025-05-18T23:24:00Z",
+    "lat": 36.12999,
+    "lon": -99.63199,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "27",
+    "start": "2025-05-18T22:20:25Z",
+    "end": "2025-05-18T22:57:16Z",
+    "lat": 36.13827,
+    "lon": -99.74461,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "27",
+    "start": "2025-05-18T23:34:00Z",
+    "end": "2025-05-18T23:42:36Z",
+    "lat": 36.30082,
+    "lon": -99.33599,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2025-05-18T18:19:06Z",
+    "end": "2025-05-19T00:25:42Z"
+   }
+  ]
+ },
+ "20250519": {
+  "label": "2025_05_19-C19  (IOP13)",
+  "deployments": [
+   {
+    "instrument": "Ka2",
+    "supercell": "28, 29, 30",
+    "start": "2025-05-19T21:17:00Z",
+    "end": "2025-05-19T21:30:00Z",
+    "lat": 33.67925,
+    "lon": -97.48469,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "28, 29, 30",
+    "start": "2025-05-19T21:30:00Z",
+    "end": "2025-05-19T21:35:00Z",
+    "lat": 33.67925,
+    "lon": -97.48469,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "28, 29, 30",
+    "start": "2025-05-19T21:35:00Z",
+    "end": "2025-05-19T22:45:00Z",
+    "lat": 33.67925,
+    "lon": -97.48469,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "28, 29, 30",
+    "start": "2025-05-19T22:45:00Z",
+    "end": "2025-05-19T22:53:00Z",
+    "lat": 33.67925,
+    "lon": -97.48469,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "28, 29, 30",
+    "start": "2025-05-19T22:53:00Z",
+    "end": "2025-05-19T22:58:00Z",
+    "lat": 33.67925,
+    "lon": -97.48469,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "28, 29, 30",
+    "start": "2025-05-19T22:58:00Z",
+    "end": "2025-05-19T23:00:00Z",
+    "lat": 33.67925,
+    "lon": -97.48469,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "28, 29, 30",
+    "start": "2025-05-19T23:00:00Z",
+    "end": "2025-05-19T23:01:00Z",
+    "lat": 33.67925,
+    "lon": -97.48469,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "28, 29, 30",
+    "start": "2025-05-19T23:15:00Z",
+    "end": "2025-05-19T23:19:00Z",
+    "lat": 33.6714,
+    "lon": -97.33194,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "28, 29, 30",
+    "start": "2025-05-19T19:49:24Z",
+    "end": "2025-05-19T19:51:40Z",
+    "lat": 33.81599,
+    "lon": -97.9273,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "28, 29, 30",
+    "start": "2025-05-19T20:12:58Z",
+    "end": "2025-05-19T20:25:21Z",
+    "lat": 33.79997,
+    "lon": -97.69333,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "28, 29, 30",
+    "start": "2025-05-19T21:11:33Z",
+    "end": "2025-05-19T21:18:12Z",
+    "lat": 33.6924,
+    "lon": -97.5526,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "28, 29, 30",
+    "start": "2025-05-19T21:18:48Z",
+    "end": "2025-05-19T21:24:01Z",
+    "lat": 33.6924,
+    "lon": -97.5526,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "28, 29, 30",
+    "start": "2025-05-19T21:24:54Z",
+    "end": "2025-05-19T21:30:30Z",
+    "lat": 33.6924,
+    "lon": -97.5526,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2025-05-19T17:42:14Z",
+    "end": "2025-05-20T01:19:58Z"
+   }
+  ]
+ },
+ "20250524": {
+  "label": "2025_05_24-C20  (IOP15)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "31",
+    "start": "2025-05-25T02:30:00Z",
+    "end": "2025-05-25T02:42:00Z",
+    "lat": 35.7852,
+    "lon": -99.71231,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "31",
+    "start": "2025-05-25T02:42:00Z",
+    "end": "2025-05-25T02:47:00Z",
+    "lat": 35.7852,
+    "lon": -99.71231,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "31",
+    "start": "2025-05-25T02:47:00Z",
+    "end": "2025-05-25T02:49:00Z",
+    "lat": 35.7852,
+    "lon": -99.71231,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "31",
+    "start": "2025-05-25T02:49:00Z",
+    "end": "2025-05-25T02:55:00Z",
+    "lat": 35.7852,
+    "lon": -99.71231,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "31",
+    "start": "2025-05-25T02:55:00Z",
+    "end": "2025-05-25T03:01:00Z",
+    "lat": 35.7852,
+    "lon": -99.71231,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "31",
+    "start": "2025-05-25T02:31:00Z",
+    "end": "2025-05-25T03:07:00Z",
+    "lat": 35.78551,
+    "lon": -99.71215,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "31",
+    "start": "2025-05-25T02:31:00Z",
+    "end": "2025-05-25T03:04:30Z",
+    "lat": 35.74354,
+    "lon": -99.7119,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2025-05-24T14:57:08Z",
+    "end": "2025-05-24T17:02:14Z"
+   }
+  ]
+ },
+ "20250525": {
+  "label": "2025_05_25-C21  (TTU)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "32",
+    "start": "2025-05-25T20:14:00Z",
+    "end": "2025-05-25T20:26:00Z",
+    "lat": 33.90482,
+    "lon": -100.96251,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "32",
+    "start": "2025-05-25T20:26:00Z",
+    "end": "2025-05-25T20:36:00Z",
+    "lat": 33.90482,
+    "lon": -100.96251,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "32",
+    "start": "2025-05-25T20:36:00Z",
+    "end": "2025-05-25T20:38:00Z",
+    "lat": 33.90482,
+    "lon": -100.96251,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "32",
+    "start": "2025-05-25T21:18:00Z",
+    "end": "2025-05-25T21:19:00Z",
+    "lat": 33.76925,
+    "lon": -100.8472,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "32",
+    "start": "2025-05-25T22:18:00Z",
+    "end": "2025-05-25T22:19:00Z",
+    "lat": 33.73,
+    "lon": -100.34443,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "32",
+    "start": "2025-05-25T22:26:00Z",
+    "end": "2025-05-25T22:42:00Z",
+    "lat": 33.68564,
+    "lon": -100.34607,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "32",
+    "start": "2025-05-25T23:58:00Z",
+    "end": "2025-05-26T00:21:00Z",
+    "lat": 33.09777,
+    "lon": -99.78195,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "32",
+    "start": "2025-05-26T00:36:00Z",
+    "end": "2025-05-26T00:38:00Z",
+    "lat": 32.97206,
+    "lon": -99.80194,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "32",
+    "start": "2025-05-25T20:14:00Z",
+    "end": "2025-05-25T20:38:00Z",
+    "lat": 33.90498,
+    "lon": -100.96238,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "32",
+    "start": "2025-05-25T22:17:00Z",
+    "end": "2025-05-25T22:43:00Z",
+    "lat": 33.68177,
+    "lon": -100.34509,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "32",
+    "start": "2025-05-25T23:57:00Z",
+    "end": "2025-05-26T00:23:00Z",
+    "lat": 33.09771,
+    "lon": -99.77829,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "32",
+    "start": "2025-05-26T00:37:00Z",
+    "end": "2025-05-26T00:39:00Z",
+    "lat": 32.94597,
+    "lon": -99.81313,
+    "scan": "PPI"
+   }
+  ]
+ },
+ "20250529": {
+  "label": "2025_05_29-C22  (TTU)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "33",
+    "start": "2025-05-29T21:24:00Z",
+    "end": "2025-05-29T21:40:00Z",
+    "lat": 33.2634,
+    "lon": -102.31164,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "33",
+    "start": "2025-05-29T21:54:00Z",
+    "end": "2025-05-29T22:02:00Z",
+    "lat": 33.13019,
+    "lon": -102.29177,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "33",
+    "start": "2025-05-29T22:02:00Z",
+    "end": "2025-05-29T22:08:00Z",
+    "lat": 33.13019,
+    "lon": -102.29177,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "33",
+    "start": "2025-05-29T22:14:00Z",
+    "end": "2025-05-29T22:20:00Z",
+    "lat": 33.07985,
+    "lon": -102.29188,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "33",
+    "start": "2025-05-29T22:39:00Z",
+    "end": "2025-05-29T22:47:00Z",
+    "lat": 32.9441,
+    "lon": -102.133,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "33",
+    "start": "2025-05-29T22:59:00Z",
+    "end": "2025-05-29T23:04:00Z",
+    "lat": 32.83749,
+    "lon": -102.03813,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "33",
+    "start": "2025-05-29T23:12:00Z",
+    "end": "2025-05-29T23:16:00Z",
+    "lat": 32.77947,
+    "lon": -101.98197,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "33",
+    "start": "2025-05-29T23:44:00Z",
+    "end": "2025-05-29T23:48:00Z",
+    "lat": 32.5629,
+    "lon": -101.74673,
+    "scan": "PPI"
+   }
+  ]
+ },
+ "20250603": {
+  "label": "2025_06_03-C23  (NSSL)",
+  "deployments": [
+   {
+    "instrument": "Lidar",
+    "supercell": "34",
+    "start": "2025-06-03T22:28:26Z",
+    "end": "2025-06-03T22:38:43Z",
+    "lat": 34.24488,
+    "lon": -97.59749,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2025-06-03T21:19:53Z",
+    "end": "2025-06-04T01:34:09Z"
+   }
+  ]
+ },
+ "20250605": {
+  "label": "2025_06_05-C24  (IOP17)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-05T21:06:00Z",
+    "end": "2025-06-05T21:17:00Z",
+    "lat": 33.85073,
+    "lon": -103.28346,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-05T21:33:00Z",
+    "end": "2025-06-05T21:40:00Z",
+    "lat": 33.81511,
+    "lon": -103.11509,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-05T21:40:00Z",
+    "end": "2025-06-05T21:42:00Z",
+    "lat": 33.81511,
+    "lon": -103.11509,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-05T21:42:00Z",
+    "end": "2025-06-05T21:45:00Z",
+    "lat": 33.81511,
+    "lon": -103.11509,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-05T21:45:00Z",
+    "end": "2025-06-05T21:49:00Z",
+    "lat": 33.81511,
+    "lon": -103.11509,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-05T21:49:00Z",
+    "end": "2025-06-05T21:49:00Z",
+    "lat": 33.81511,
+    "lon": -103.11509,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-05T22:04:00Z",
+    "end": "2025-06-05T22:07:00Z",
+    "lat": 33.75801,
+    "lon": -102.99142,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-05T22:07:00Z",
+    "end": "2025-06-05T22:08:00Z",
+    "lat": 33.75801,
+    "lon": -102.99142,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-05T22:08:00Z",
+    "end": "2025-06-05T22:13:00Z",
+    "lat": 33.75801,
+    "lon": -102.99142,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-05T22:22:00Z",
+    "end": "2025-06-05T22:28:00Z",
+    "lat": 33.75539,
+    "lon": -102.88897,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-05T22:28:00Z",
+    "end": "2025-06-05T22:32:00Z",
+    "lat": 33.75539,
+    "lon": -102.88897,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-05T22:52:00Z",
+    "end": "2025-06-05T22:58:00Z",
+    "lat": 33.71866,
+    "lon": -102.68996,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-05T23:38:00Z",
+    "end": "2025-06-06T00:08:00Z",
+    "lat": 33.58473,
+    "lon": -102.19033,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-06T00:16:00Z",
+    "end": "2025-06-06T00:29:00Z",
+    "lat": 33.56057,
+    "lon": -102.16355,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-06T00:29:00Z",
+    "end": "2025-06-06T00:34:00Z",
+    "lat": 33.56057,
+    "lon": -102.16355,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "35",
+    "start": "2025-06-06T00:34:00Z",
+    "end": "2025-06-06T00:35:00Z",
+    "lat": 33.56057,
+    "lon": -102.16355,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "35",
+    "start": "2025-06-05T21:05:00Z",
+    "end": "2025-06-05T21:16:00Z",
+    "lat": 33.85064,
+    "lon": -103.28338,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "35",
+    "start": "2025-06-05T21:33:00Z",
+    "end": "2025-06-05T21:51:00Z",
+    "lat": 33.81018,
+    "lon": -103.11507,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "35",
+    "start": "2025-06-05T22:05:00Z",
+    "end": "2025-06-05T22:22:00Z",
+    "lat": 33.75799,
+    "lon": -102.98862,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "35",
+    "start": "2025-06-05T22:22:00Z",
+    "end": "2025-06-05T22:32:00Z",
+    "lat": 33.75491,
+    "lon": -102.88695,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "35",
+    "start": "2025-06-05T22:50:00Z",
+    "end": "2025-06-05T22:58:00Z",
+    "lat": 33.72206,
+    "lon": -102.69539,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "35",
+    "start": "2025-06-05T23:38:00Z",
+    "end": "2025-06-06T00:08:00Z",
+    "lat": 33.58395,
+    "lon": -102.18416,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "35",
+    "start": "2025-06-06T00:21:00Z",
+    "end": "2025-06-06T00:35:00Z",
+    "lat": 33.53767,
+    "lon": -102.15854,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-05T21:06:40Z",
+    "end": "2025-06-05T21:14:24Z",
+    "lat": 33.78971,
+    "lon": -103.3399,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-05T21:14:43Z",
+    "end": "2025-06-05T21:17:33Z",
+    "lat": 33.78968,
+    "lon": -103.3398,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-05T21:35:29Z",
+    "end": "2025-06-05T21:45:55Z",
+    "lat": 33.82371,
+    "lon": -103.1262,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-05T21:59:25Z",
+    "end": "2025-06-05T22:04:35Z",
+    "lat": 33.75804,
+    "lon": -103.0021,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-05T22:04:52Z",
+    "end": "2025-06-05T22:09:52Z",
+    "lat": 33.75804,
+    "lon": -103.0021,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-05T22:10:14Z",
+    "end": "2025-06-05T22:13:11Z",
+    "lat": 33.75804,
+    "lon": -103.002,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-05T22:13:24Z",
+    "end": "2025-06-05T22:13:45Z",
+    "lat": 33.75803,
+    "lon": -103.002,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-05T22:13:58Z",
+    "end": "2025-06-05T22:15:38Z",
+    "lat": 33.75802,
+    "lon": -103.0021,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-05T22:15:49Z",
+    "end": "2025-06-05T22:17:45Z",
+    "lat": 33.75801,
+    "lon": -103.002,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-05T22:37:49Z",
+    "end": "2025-06-05T22:40:57Z",
+    "lat": 33.75403,
+    "lon": -102.7587,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-05T22:41:14Z",
+    "end": "2025-06-05T22:43:52Z",
+    "lat": 33.75403,
+    "lon": -102.7587,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-05T23:43:08Z",
+    "end": "2025-06-05T23:49:06Z",
+    "lat": 33.60855,
+    "lon": -102.1234,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-05T23:49:25Z",
+    "end": "2025-06-06T00:04:39Z",
+    "lat": 33.60857,
+    "lon": -102.1234,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-06T00:04:55Z",
+    "end": "2025-06-06T00:10:30Z",
+    "lat": 33.60856,
+    "lon": -102.1233,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-06T00:10:43Z",
+    "end": "2025-06-06T00:13:12Z",
+    "lat": 33.60856,
+    "lon": -102.1233,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-06T00:13:27Z",
+    "end": "2025-06-06T00:17:16Z",
+    "lat": 33.60856,
+    "lon": -102.1233,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-06T00:17:25Z",
+    "end": "2025-06-06T00:21:57Z",
+    "lat": 33.60854,
+    "lon": -102.1233,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-06T00:22:05Z",
+    "end": "2025-06-06T00:25:33Z",
+    "lat": 33.60852,
+    "lon": -102.1233,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "35",
+    "start": "2025-06-06T00:36:51Z",
+    "end": "2025-06-06T00:48:14Z",
+    "lat": 33.59308,
+    "lon": -102.0091,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2025-06-05T17:52:28Z",
+    "end": "2025-06-06T01:02:13Z"
+   }
+  ]
+ },
+ "20250606": {
+  "label": "2025_06_06-C25  (IOP18)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "36, 37",
+    "start": "2025-06-06T22:40:00Z",
+    "end": "2025-06-06T22:48:00Z",
+    "lat": 33.61058,
+    "lon": -101.66238,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "36, 37",
+    "start": "2025-06-06T22:48:00Z",
+    "end": "2025-06-06T23:00:00Z",
+    "lat": 33.61058,
+    "lon": -101.66238,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "36, 37",
+    "start": "2025-06-07T01:35:00Z",
+    "end": "2025-06-06T22:47:00Z",
+    "lat": 33.7835,
+    "lon": -101.75258,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "36, 37",
+    "start": "2025-06-06T22:39:00Z",
+    "end": "2025-06-06T22:49:00Z",
+    "lat": 33.61064,
+    "lon": -101.6624,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "36, 37",
+    "start": "2025-06-07T01:34:00Z",
+    "end": "2025-06-07T01:39:00Z",
+    "lat": 33.78329,
+    "lon": -101.75249,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "36, 37",
+    "start": "2025-06-06T22:30:00Z",
+    "end": "2025-06-06T22:42:00Z",
+    "lat": 33.62842,
+    "lon": -101.6628,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "36, 37",
+    "start": "2025-06-06T22:42:30Z",
+    "end": "2025-06-06T22:48:30Z",
+    "lat": 33.62517,
+    "lon": -101.6623,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "36, 37",
+    "start": "2025-06-06T22:57:20Z",
+    "end": "2025-06-06T23:07:30Z",
+    "lat": 33.5946,
+    "lon": -101.597,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "36, 37",
+    "start": "2025-06-06T23:31:10Z",
+    "end": "2025-06-06T23:42:30Z",
+    "lat": 33.4821,
+    "lon": -101.3953,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2025-06-06T19:15:54Z",
+    "end": "2025-06-06T19:39:15Z"
+   }
+  ]
+ },
+ "20250608": {
+  "label": "2025_06_08-C26  (IOP19)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "38",
+    "start": "2025-06-08T20:35:00Z",
+    "end": "2025-06-08T20:42:00Z",
+    "lat": 34.94567,
+    "lon": -101.36144,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "38",
+    "start": "2025-06-08T20:42:00Z",
+    "end": "2025-06-08T20:53:00Z",
+    "lat": 34.94567,
+    "lon": -101.36144,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "38",
+    "start": "2025-06-08T20:58:00Z",
+    "end": "2025-06-08T21:01:00Z",
+    "lat": 34.92367,
+    "lon": -101.3616,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "38",
+    "start": "2025-06-08T22:00:00Z",
+    "end": "2025-06-08T22:04:00Z",
+    "lat": 34.55396,
+    "lon": -100.96094,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "38",
+    "start": "2025-06-08T22:41:00Z",
+    "end": "2025-06-08T22:46:00Z",
+    "lat": 34.28508,
+    "lon": -100.60247,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "38",
+    "start": "2025-06-08T20:35:00Z",
+    "end": "2025-06-08T20:53:00Z",
+    "lat": 34.94649,
+    "lon": -101.36172,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "38",
+    "start": "2025-06-08T20:58:00Z",
+    "end": "2025-06-08T21:01:00Z",
+    "lat": 34.92036,
+    "lon": -101.36153,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "38",
+    "start": "2025-06-08T22:39:00Z",
+    "end": "2025-06-08T22:46:00Z",
+    "lat": 34.28698,
+    "lon": -100.60254,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "38",
+    "start": "2025-06-08T20:27:56Z",
+    "end": "2025-06-08T20:55:03Z",
+    "lat": 34.94395,
+    "lon": -101.3617,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "38",
+    "start": "2025-06-08T20:58:20Z",
+    "end": "2025-06-08T21:00:45Z",
+    "lat": 34.91646,
+    "lon": -101.3615,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "38",
+    "start": "2025-06-08T22:00:55Z",
+    "end": "2025-06-08T22:06:15Z",
+    "lat": 34.61945,
+    "lon": -100.9475,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "38",
+    "start": "2025-06-08T23:06:30Z",
+    "end": "2025-06-08T23:12:29Z",
+    "lat": 34.22726,
+    "lon": -100.3028,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2025-06-08T18:25:56Z",
+    "end": "2025-06-09T03:31:45Z"
+   }
+  ]
+ },
+ "20260415": {
+  "label": "2026_04_15-C27  (IOP2)",
+  "deployments": [
+   {
+    "instrument": "Lidar",
+    "supercell": "39",
+    "start": "2026-04-16T00:14:05Z",
+    "end": "2026-04-16T00:30:13Z",
+    "lat": 33.22887,
+    "lon": -97.71794,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2026-04-15T16:30:26Z",
+    "end": "2026-04-16T01:46:15Z"
+   },
+   {
+    "instrument": "MM_hailcam",
+    "start": "2026-04-15T16:53:08Z",
+    "end": "2026-04-16T01:55:19Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2026-04-15T16:48:02Z",
+    "end": "2026-04-16T01:56:50Z"
+   }
+  ]
+ },
+ "20260423": {
+  "label": "2026_04_23-C28  (NSSL)",
+  "deployments": [
+   {
+    "instrument": "Lidar",
+    "supercell": "40, 41",
+    "start": "2026-04-23T22:09:16Z",
+    "end": "2026-04-23T22:21:54Z",
+    "lat": 38.43467,
+    "lon": -96.94046,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "40, 41",
+    "start": "2026-04-24T00:29:48Z",
+    "end": "2026-04-24T00:45:49Z",
+    "lat": 36.92778,
+    "lon": -97.17457,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "40, 41",
+    "start": "2026-04-24T01:05:05Z",
+    "end": "2026-04-24T01:14:38Z",
+    "lat": 36.89334,
+    "lon": -97.05349,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2026-04-23T16:00:42Z",
+    "end": "2026-04-24T04:24:26Z"
+   },
+   {
+    "instrument": "MM_hailcam",
+    "start": "2026-04-23T14:06:23Z",
+    "end": "2026-04-24T03:43:51Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2026-04-23T16:04:25Z",
+    "end": "2026-04-24T03:54:32Z"
+   }
+  ]
+ },
+ "20260426": {
+  "label": "2026_04_26-C29  (IOP6)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T00:20:35Z",
+    "end": "2026-04-27T00:23:25Z",
+    "lat": 36.70603,
+    "lon": -96.65341,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T00:23:47Z",
+    "end": "2026-04-27T00:25:09Z",
+    "lat": 36.70603,
+    "lon": -96.65341,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T00:25:27Z",
+    "end": "2026-04-27T00:28:30Z",
+    "lat": 36.70603,
+    "lon": -96.65341,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T00:28:53Z",
+    "end": "2026-04-27T00:31:02Z",
+    "lat": 36.70603,
+    "lon": -96.65341,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T00:31:23Z",
+    "end": "2026-04-27T00:32:15Z",
+    "lat": 36.70603,
+    "lon": -96.65341,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T01:20:59Z",
+    "end": "2026-04-27T01:29:02Z",
+    "lat": 36.78831,
+    "lon": -96.18282,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T01:29:31Z",
+    "end": "2026-04-27T01:30:36Z",
+    "lat": 36.78831,
+    "lon": -96.18282,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T01:30:58Z",
+    "end": "2026-04-27T01:32:43Z",
+    "lat": 36.78831,
+    "lon": -96.18282,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T01:33:00Z",
+    "end": "2026-04-27T01:34:42Z",
+    "lat": 36.78831,
+    "lon": -96.18282,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T01:35:03Z",
+    "end": "2026-04-27T01:37:15Z",
+    "lat": 36.78831,
+    "lon": -96.18282,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T01:37:34Z",
+    "end": "2026-04-27T01:41:02Z",
+    "lat": 36.78831,
+    "lon": -96.18282,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T01:41:20Z",
+    "end": "2026-04-27T01:56:00Z",
+    "lat": 36.78831,
+    "lon": -96.18282,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T01:56:27Z",
+    "end": "2026-04-27T01:58:09Z",
+    "lat": 36.78831,
+    "lon": -96.18282,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T01:58:26Z",
+    "end": "2026-04-27T02:00:39Z",
+    "lat": 36.78831,
+    "lon": -96.18282,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T02:00:59Z",
+    "end": "2026-04-27T02:01:50Z",
+    "lat": 36.78831,
+    "lon": -96.18282,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T02:02:14Z",
+    "end": "2026-04-27T02:03:46Z",
+    "lat": 36.78831,
+    "lon": -96.18282,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T02:04:06Z",
+    "end": "2026-04-27T02:05:52Z",
+    "lat": 36.78831,
+    "lon": -96.18282,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "42",
+    "start": "2026-04-27T02:06:08Z",
+    "end": "2026-04-27T02:07:14Z",
+    "lat": 36.78831,
+    "lon": -96.18282,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "42",
+    "start": "2026-04-27T00:13:32Z",
+    "end": "2026-04-27T00:31:19Z",
+    "lat": 36.694,
+    "lon": -96.68884,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "42",
+    "start": "2026-04-27T01:12:05Z",
+    "end": "2026-04-27T01:15:41Z",
+    "lat": 36.85523,
+    "lon": -96.23512,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "42",
+    "start": "2026-04-27T01:33:40Z",
+    "end": "2026-04-27T01:49:24Z",
+    "lat": 36.79192,
+    "lon": -96.27176,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "42",
+    "start": "2026-04-27T01:49:52Z",
+    "end": "2026-04-27T01:56:02Z",
+    "lat": 36.79192,
+    "lon": -96.27176,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2026-04-26T16:47:12Z",
+    "end": "2026-04-27T04:02:22Z"
+   },
+   {
+    "instrument": "MM_hailcam",
+    "start": "2026-04-26T17:42:54Z",
+    "end": "2026-04-27T03:19:32Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2026-04-26T17:41:23Z",
+    "end": "2026-04-27T03:23:53Z"
+   },
+   {
+    "instrument": "MM_probe2",
+    "start": "2026-04-26T16:44:40Z",
+    "end": "2026-04-27T03:06:58Z"
+   }
+  ]
+ },
+ "20260508": {
+  "label": "2026_05_08-C30  (NSSL)",
+  "deployments": [
+   {
+    "instrument": "Lidar",
+    "supercell": "43, 44",
+    "start": "2026-05-08T22:39:21Z",
+    "end": "2026-05-08T23:10:55Z",
+    "lat": 35.20412,
+    "lon": -97.60041,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "43, 44",
+    "start": "2026-05-08T23:50:11Z",
+    "end": "2026-05-08T23:58:31Z",
+    "lat": 34.9569,
+    "lon": -97.98148,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "43, 44",
+    "start": "2026-05-08T23:58:45Z",
+    "end": "2026-05-09T00:03:19Z",
+    "lat": 34.9569,
+    "lon": -97.98148,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "43, 44",
+    "start": "2026-05-09T00:12:34Z",
+    "end": "2026-05-09T00:21:49Z",
+    "lat": 34.85488,
+    "lon": -97.94023,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "43, 44",
+    "start": "2026-05-09T00:37:12Z",
+    "end": "2026-05-09T00:49:34Z",
+    "lat": 34.78277,
+    "lon": -97.83558,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "43, 44",
+    "start": "2026-05-09T01:38:35Z",
+    "end": "2026-05-09T01:49:32Z",
+    "lat": 34.45085,
+    "lon": -97.73708,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2026-05-08T22:00:10Z",
+    "end": "2026-05-09T03:01:08Z"
+   },
+   {
+    "instrument": "MM_hailcam",
+    "start": "2026-05-08T22:10:48Z",
+    "end": "2026-05-09T03:09:00Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2026-05-08T22:29:21Z",
+    "end": "2026-05-09T03:14:10Z"
+   }
+  ]
+ },
+ "20260516": {
+  "label": "2026_05_16-C31  (IOP8)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "45",
+    "start": "2026-05-16T23:02:28Z",
+    "end": "2026-05-16T23:07:55Z",
+    "lat": 40.77105,
+    "lon": -97.59872,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "45",
+    "start": "2026-05-16T23:43:55Z",
+    "end": "2026-05-16T23:52:33Z",
+    "lat": 41.07582,
+    "lon": -97.61373,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "45",
+    "start": "2026-05-16T23:52:52Z",
+    "end": "2026-05-16T23:54:03Z",
+    "lat": 41.07582,
+    "lon": -97.61373,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "45",
+    "start": "2026-05-16T23:54:24Z",
+    "end": "2026-05-16T23:57:28Z",
+    "lat": 41.07582,
+    "lon": -97.61373,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "45",
+    "start": "2026-05-16T23:57:48Z",
+    "end": "2026-05-16T23:58:59Z",
+    "lat": 41.07582,
+    "lon": -97.61373,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "45",
+    "start": "2026-05-16T23:59:18Z",
+    "end": "2026-05-17T00:05:43Z",
+    "lat": 41.07582,
+    "lon": -97.61373,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "45",
+    "start": "2026-05-17T00:05:49Z",
+    "end": "2026-05-17T00:08:26Z",
+    "lat": 41.07582,
+    "lon": -97.61373,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "45",
+    "start": "2026-05-17T00:08:31Z",
+    "end": "2026-05-17T00:19:36Z",
+    "lat": 41.07582,
+    "lon": -97.61373,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "45",
+    "start": "2026-05-16T23:00:00Z",
+    "end": "2026-05-16T23:07:30Z",
+    "lat": 40.79061,
+    "lon": -97.57804,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "45",
+    "start": "2026-05-16T23:40:32Z",
+    "end": "2026-05-17T00:00:55Z",
+    "lat": 41.07956,
+    "lon": -97.61758,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "45",
+    "start": "2026-05-17T00:05:21Z",
+    "end": "2026-05-17T00:12:50Z",
+    "lat": 41.10495,
+    "lon": -97.61342,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2026-05-16T14:13:54Z",
+    "end": "2026-05-17T02:07:18Z"
+   },
+   {
+    "instrument": "MM_hailcam",
+    "start": "2026-05-16T16:12:37Z",
+    "end": "2026-05-17T02:10:29Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2026-05-16T14:13:33Z",
+    "end": "2026-05-17T02:31:10Z"
+   }
+  ]
+ },
+ "20260517": {
+  "label": "2026_05_17-C32  (IOP9)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "46",
+    "start": "2026-05-17T21:49:09Z",
+    "end": "2026-05-17T21:59:50Z",
+    "lat": 41.18223,
+    "lon": -98.0397,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "46",
+    "start": "2026-05-17T22:00:11Z",
+    "end": "2026-05-17T22:09:02Z",
+    "lat": 41.18223,
+    "lon": -98.0397,
+    "scan": "VAD"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "46",
+    "start": "2026-05-17T22:09:07Z",
+    "end": "2026-05-17T22:11:29Z",
+    "lat": 41.18223,
+    "lon": -98.0397,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "46",
+    "start": "2026-05-17T22:15:40Z",
+    "end": "2026-05-17T22:31:12Z",
+    "lat": 41.18019,
+    "lon": -98.03961,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "46",
+    "start": "2026-05-18T00:43:59Z",
+    "end": "2026-05-18T00:46:03Z",
+    "lat": 40.41826,
+    "lon": -96.96101,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "46",
+    "start": "2026-05-17T22:01:45Z",
+    "end": "2026-05-17T22:10:24Z",
+    "lat": 41.11948,
+    "lon": -98.32538,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "46",
+    "start": "2026-05-18T00:41:55Z",
+    "end": "2026-05-18T00:45:58Z",
+    "lat": 40.46919,
+    "lon": -96.96118,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2026-05-17T17:15:01Z",
+    "end": "2026-05-18T01:28:25Z"
+   },
+   {
+    "instrument": "MM_hailcam",
+    "start": "2026-05-17T17:47:40Z",
+    "end": "2026-05-18T01:23:48Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2026-05-17T16:39:58Z",
+    "end": "2026-05-18T01:30:27Z"
+   }
+  ]
+ },
+ "20260518": {
+  "label": "2026_05_18-C33  (IOP10)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "47, 48",
+    "start": "2026-05-18T20:29:11Z",
+    "end": "2026-05-18T20:32:11Z",
+    "lat": 39.37978,
+    "lon": -97.20246,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "47, 48",
+    "start": "2026-05-18T20:32:19Z",
+    "end": "2026-05-18T20:34:45Z",
+    "lat": 39.37978,
+    "lon": -97.20246,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "47, 48",
+    "start": "2026-05-18T20:34:50Z",
+    "end": "2026-05-18T20:36:22Z",
+    "lat": 39.37978,
+    "lon": -97.20246,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "47, 48",
+    "start": "2026-05-18T20:36:27Z",
+    "end": "2026-05-18T20:37:51Z",
+    "lat": 39.37978,
+    "lon": -97.20246,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "47, 48",
+    "start": "2026-05-18T20:38:08Z",
+    "end": "2026-05-18T20:39:53Z",
+    "lat": 39.37978,
+    "lon": -97.20246,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "47, 48",
+    "start": "2026-05-18T20:40:09Z",
+    "end": "2026-05-18T20:41:32Z",
+    "lat": 39.37978,
+    "lon": -97.20246,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "47, 48",
+    "start": "2026-05-18T20:41:38Z",
+    "end": "2026-05-18T21:31:45Z",
+    "lat": 39.37978,
+    "lon": -97.20246,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "47, 48",
+    "start": "2026-05-18T20:45:03Z",
+    "end": "2026-05-18T20:45:41Z",
+    "lat": 39.38022,
+    "lon": -97.1488,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "47, 48",
+    "start": "2026-05-18T20:46:12Z",
+    "end": "2026-05-18T20:46:18Z",
+    "lat": 39.38022,
+    "lon": -97.1488,
+    "scan": "VAD"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "47, 48",
+    "start": "2026-05-18T20:46:35Z",
+    "end": "2026-05-18T20:50:04Z",
+    "lat": 39.38022,
+    "lon": -97.1488,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "47, 48",
+    "start": "2026-05-18T20:51:01Z",
+    "end": "2026-05-18T20:51:07Z",
+    "lat": 39.38022,
+    "lon": -97.1488,
+    "scan": "VAD"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "47, 48",
+    "start": "2026-05-18T20:51:25Z",
+    "end": "2026-05-18T21:01:36Z",
+    "lat": 39.38022,
+    "lon": -97.1488,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "47, 48",
+    "start": "2026-05-18T21:02:23Z",
+    "end": "2026-05-18T21:02:30Z",
+    "lat": 39.38022,
+    "lon": -97.1488,
+    "scan": "VAD"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "47, 48",
+    "start": "2026-05-18T21:02:47Z",
+    "end": "2026-05-18T21:40:45Z",
+    "lat": 39.38022,
+    "lon": -97.1488,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "47, 48",
+    "start": "2026-05-18T19:47:30Z",
+    "end": "2026-05-18T19:52:35Z",
+    "lat": 39.17588,
+    "lon": -97.70589,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "47, 48",
+    "start": "2026-05-18T21:14:45Z",
+    "end": "2026-05-18T21:41:20Z",
+    "lat": 39.37966,
+    "lon": -97.15441,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2026-05-18T14:11:31Z",
+    "end": "2026-05-19T00:16:49Z"
+   },
+   {
+    "instrument": "MM_hailcam",
+    "start": "2026-05-18T14:31:26Z",
+    "end": "2026-05-19T00:06:23Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2026-05-18T14:56:18Z",
+    "end": "2026-05-19T00:13:55Z"
+   },
+   {
+    "instrument": "MM_probe2",
+    "start": "2026-05-18T15:28:45Z",
+    "end": "2026-05-19T02:28:59Z"
+   }
+  ]
+ },
+ "20260608": {
+  "label": "2026_06_08-C34  (IOP12)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "49",
+    "start": "2026-06-08T23:45:13Z",
+    "end": "2026-06-08T23:48:00Z",
+    "lat": 39.45941,
+    "lon": -98.5451,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "49",
+    "start": "2026-06-08T23:48:07Z",
+    "end": "2026-06-08T23:48:53Z",
+    "lat": 39.45941,
+    "lon": -98.5451,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "49",
+    "start": "2026-06-08T23:48:58Z",
+    "end": "2026-06-08T23:50:03Z",
+    "lat": 39.45941,
+    "lon": -98.5451,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "49",
+    "start": "2026-06-08T23:50:22Z",
+    "end": "2026-06-08T23:51:08Z",
+    "lat": 39.45941,
+    "lon": -98.5451,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "49",
+    "start": "2026-06-08T23:51:27Z",
+    "end": "2026-06-08T23:52:59Z",
+    "lat": 39.45941,
+    "lon": -98.5451,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "49",
+    "start": "2026-06-08T23:53:05Z",
+    "end": "2026-06-08T23:54:06Z",
+    "lat": 39.45941,
+    "lon": -98.5451,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "49",
+    "start": "2026-06-08T23:54:10Z",
+    "end": "2026-06-08T23:55:29Z",
+    "lat": 39.45941,
+    "lon": -98.5451,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "49",
+    "start": "2026-06-08T23:55:35Z",
+    "end": "2026-06-08T23:57:12Z",
+    "lat": 39.45941,
+    "lon": -98.5451,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "49",
+    "start": "2026-06-08T23:57:16Z",
+    "end": "2026-06-08T23:57:38Z",
+    "lat": 39.45941,
+    "lon": -98.5451,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "49",
+    "start": "2026-06-08T23:47:01Z",
+    "end": "2026-06-08T23:57:39Z",
+    "lat": 39.45206,
+    "lon": -98.56375,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "49",
+    "start": "2026-06-08T23:07:49Z",
+    "end": "2026-06-08T23:16:50Z",
+    "lat": 39.55372,
+    "lon": -98.74251,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "49",
+    "start": "2026-06-08T23:25:23Z",
+    "end": "2026-06-08T23:32:57Z",
+    "lat": 39.50997,
+    "lon": -98.68192,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "49",
+    "start": "2026-06-08T23:45:20Z",
+    "end": "2026-06-08T23:55:33Z",
+    "lat": 39.5143,
+    "lon": -98.52564,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "49",
+    "start": "2026-06-08T23:55:40Z",
+    "end": "2026-06-08T23:57:55Z",
+    "lat": 39.51428,
+    "lon": -98.52566,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "49",
+    "start": "2026-06-09T00:07:39Z",
+    "end": "2026-06-09T00:11:48Z",
+    "lat": 39.51669,
+    "lon": -98.4084,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "49",
+    "start": "2026-06-09T00:11:57Z",
+    "end": "2026-06-09T00:15:05Z",
+    "lat": 39.51669,
+    "lon": -98.4084,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "49",
+    "start": "2026-06-09T00:41:25Z",
+    "end": "2026-06-09T00:52:34Z",
+    "lat": 39.42308,
+    "lon": -98.11669,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2026-06-08T18:49:35Z",
+    "end": "2026-06-09T03:42:39Z"
+   },
+   {
+    "instrument": "MM_hailcam",
+    "start": "2026-06-08T23:10:35Z",
+    "end": "2026-06-09T04:01:38Z"
+   },
+   {
+    "instrument": "MM_probe2",
+    "start": "2026-06-08T19:46:23Z",
+    "end": "2026-06-09T03:51:32Z"
+   }
+  ]
+ },
+ "20260610": {
+  "label": "2026_06_10-C35  (IOP14)",
+  "deployments": [
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-10T23:41:33Z",
+    "end": "2026-06-10T23:51:26Z",
+    "lat": 38.92858,
+    "lon": -97.01948,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-10T23:51:33Z",
+    "end": "2026-06-10T23:52:19Z",
+    "lat": 38.92858,
+    "lon": -97.01948,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-10T23:53:16Z",
+    "end": "2026-06-10T23:56:06Z",
+    "lat": 38.92858,
+    "lon": -97.01948,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-10T23:56:22Z",
+    "end": "2026-06-10T23:56:34Z",
+    "lat": 38.92858,
+    "lon": -97.01948,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-10T23:57:42Z",
+    "end": "2026-06-10T23:59:53Z",
+    "lat": 38.92858,
+    "lon": -97.01948,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T00:00:18Z",
+    "end": "2026-06-11T00:00:30Z",
+    "lat": 38.92858,
+    "lon": -97.01948,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T00:01:19Z",
+    "end": "2026-06-11T00:03:53Z",
+    "lat": 38.92858,
+    "lon": -97.01948,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T00:04:19Z",
+    "end": "2026-06-11T00:05:33Z",
+    "lat": 38.92858,
+    "lon": -97.01948,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T00:08:25Z",
+    "end": "2026-06-11T00:13:50Z",
+    "lat": 38.92857,
+    "lon": -97.01951,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T00:19:55Z",
+    "end": "2026-06-11T00:20:33Z",
+    "lat": 38.90482,
+    "lon": -97.01957,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T00:20:56Z",
+    "end": "2026-06-11T00:26:09Z",
+    "lat": 38.90482,
+    "lon": -97.01957,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T00:40:58Z",
+    "end": "2026-06-11T00:45:36Z",
+    "lat": 38.79807,
+    "lon": -97.0154,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T00:46:02Z",
+    "end": "2026-06-11T00:47:04Z",
+    "lat": 38.79807,
+    "lon": -97.0154,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T00:47:23Z",
+    "end": "2026-06-11T00:47:35Z",
+    "lat": 38.79807,
+    "lon": -97.0154,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T00:58:06Z",
+    "end": "2026-06-11T01:01:05Z",
+    "lat": 38.78585,
+    "lon": -96.92731,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T01:01:25Z",
+    "end": "2026-06-11T01:04:26Z",
+    "lat": 38.78585,
+    "lon": -96.92731,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T01:04:43Z",
+    "end": "2026-06-11T01:04:55Z",
+    "lat": 38.78585,
+    "lon": -96.92731,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T01:06:54Z",
+    "end": "2026-06-11T01:13:26Z",
+    "lat": 38.78585,
+    "lon": -96.92731,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T01:13:43Z",
+    "end": "2026-06-11T01:14:09Z",
+    "lat": 38.78585,
+    "lon": -96.92731,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T01:20:28Z",
+    "end": "2026-06-11T01:21:06Z",
+    "lat": 38.72932,
+    "lon": -96.92763,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T01:21:30Z",
+    "end": "2026-06-11T01:24:10Z",
+    "lat": 38.72932,
+    "lon": -96.92763,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T01:37:57Z",
+    "end": "2026-06-11T01:43:38Z",
+    "lat": 38.65776,
+    "lon": -96.83046,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T01:43:49Z",
+    "end": "2026-06-11T01:44:34Z",
+    "lat": 38.65776,
+    "lon": -96.83046,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T01:44:50Z",
+    "end": "2026-06-11T01:44:51Z",
+    "lat": 38.65776,
+    "lon": -96.83046,
+    "scan": "RHI"
+   },
+   {
+    "instrument": "Ka1",
+    "supercell": "50",
+    "start": "2026-06-11T01:45:07Z",
+    "end": "2026-06-11T01:45:56Z",
+    "lat": 38.65776,
+    "lon": -96.83046,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "50",
+    "start": "2026-06-10T23:49:13Z",
+    "end": "2026-06-11T00:25:54Z",
+    "lat": 38.90749,
+    "lon": -97.01953,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "50",
+    "start": "2026-06-11T00:40:58Z",
+    "end": "2026-06-11T00:48:05Z",
+    "lat": 38.79821,
+    "lon": -97.01363,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "50",
+    "start": "2026-06-11T00:58:20Z",
+    "end": "2026-06-11T01:14:03Z",
+    "lat": 38.78529,
+    "lon": -96.92732,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "50",
+    "start": "2026-06-11T01:20:54Z",
+    "end": "2026-06-11T01:24:10Z",
+    "lat": 38.72666,
+    "lon": -96.92762,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Ka2",
+    "supercell": "50",
+    "start": "2026-06-11T01:43:41Z",
+    "end": "2026-06-11T01:45:56Z",
+    "lat": 38.6646,
+    "lon": -96.81364,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "50",
+    "start": "2026-06-10T23:36:25Z",
+    "end": "2026-06-10T23:47:57Z",
+    "lat": 38.94633,
+    "lon": -97.214,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "50",
+    "start": "2026-06-11T00:00:10Z",
+    "end": "2026-06-11T00:10:24Z",
+    "lat": 38.92652,
+    "lon": -97.12105,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "50",
+    "start": "2026-06-11T00:28:18Z",
+    "end": "2026-06-11T00:38:59Z",
+    "lat": 38.79867,
+    "lon": -97.02616,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "50",
+    "start": "2026-06-11T00:39:20Z",
+    "end": "2026-06-11T00:44:50Z",
+    "lat": 38.79867,
+    "lon": -97.02616,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "50",
+    "start": "2026-06-11T00:53:38Z",
+    "end": "2026-06-11T01:09:30Z",
+    "lat": 38.78611,
+    "lon": -96.92714,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "50",
+    "start": "2026-06-11T01:16:20Z",
+    "end": "2026-06-11T01:22:06Z",
+    "lat": 38.73963,
+    "lon": -96.93955,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "50",
+    "start": "2026-06-11T01:56:30Z",
+    "end": "2026-06-11T02:08:25Z",
+    "lat": 38.58015,
+    "lon": -96.7189,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2026-06-10T16:19:17Z",
+    "end": "2026-06-11T03:22:55Z"
+   },
+   {
+    "instrument": "MM_hailcam",
+    "start": "2026-06-10T19:00:08Z",
+    "end": "2026-06-11T03:45:54Z"
+   },
+   {
+    "instrument": "MM_probe2",
+    "start": "2026-06-10T16:21:49Z",
+    "end": "2026-06-11T04:05:18Z"
+   }
+  ]
+ },
+ "20260620": {
+  "label": "2026_06_20-C36  (NSSL)",
+  "deployments": [
+   {
+    "instrument": "Lidar",
+    "supercell": "51, 52",
+    "start": "2026-06-20T20:17:00Z",
+    "end": "2026-06-20T21:00:00Z",
+    "lat": 40.07534,
+    "lon": -101.061,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "51, 52",
+    "start": "2026-06-20T21:12:34Z",
+    "end": "2026-06-20T21:27:10Z",
+    "lat": 40.12333,
+    "lon": -101.1544,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "51, 52",
+    "start": "2026-06-20T23:00:12Z",
+    "end": "2026-06-20T23:18:42Z",
+    "lat": 39.46427,
+    "lon": -100.7582,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "51, 52",
+    "start": "2026-06-20T23:23:40Z",
+    "end": "2026-06-20T23:29:36Z",
+    "lat": 39.49397,
+    "lon": -100.6833,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "Lidar",
+    "supercell": "51, 52",
+    "start": "2026-06-21T00:18:09Z",
+    "end": "2026-06-21T00:23:45Z",
+    "lat": 39.26365,
+    "lon": -100.4429,
+    "scan": "PPI"
+   },
+   {
+    "instrument": "MM_lidar",
+    "start": "2026-06-20T15:42:40Z",
+    "end": "2026-06-21T01:23:54Z"
+   },
+   {
+    "instrument": "MM_hailcam",
+    "start": "2026-06-20T15:54:21Z",
+    "end": "2026-06-21T01:45:27Z"
+   },
+   {
+    "instrument": "MM_probe1",
+    "start": "2026-06-20T15:43:53Z",
+    "end": "2026-06-21T01:45:40Z"
+   }
+  ]
+ }
+}

@@ -46,7 +46,8 @@ TRAIN_DAYS = {"20220101", "20220108", "20220216", "20220217", "20220221", "20220
               "20220512", "20220513", "20220525", "20220526", "20220903", "20220907"}
 REGION_KM = 100   # analysed: Marginal+ area + 100 km, within 100 km of LA, AR, MS, AL, GA, TN, KY
 PUBLISH_EVERY = 20   # new days with tracks between hand-offs to the website (ml/backfill_publish.py)
-FIELDS = ["day", "status", "max_cat", "areas", "mpix", "supercells", "mesocyclones", "edge_flagged_mesos",
+LIFT_FILE = Path(__file__).resolve().parent / "static" / "lift_days.json"   # LIFT field-project cases (--lift)
+FIELDS = ["day", "case", "status", "max_cat", "areas", "mpix", "supercells", "mesocyclones", "edge_flagged_mesos",
           "first_utc", "last_utc", "minutes", "processed_utc", "note"]
 
 
@@ -55,6 +56,31 @@ def days_between(a: str, b: str):
     while d <= e:
         yield d.strftime("%Y%m%d")
         d += timedelta(days=1)
+
+
+def points_area(day: str, pts: list, radius_km: float, work: Path) -> dict:
+    """--lift: the analysed area is everything within radius_km of the day's deployment sites; writes what
+    ml/auto_area.py would (area.geojson, area_0.geojson, jobs.json, outlook.json) and returns outlook.json."""
+    from pyproj import Transformer
+    from shapely.geometry import Point, mapping
+    from shapely.ops import transform, unary_union
+    work.mkdir(parents=True, exist_ok=True)
+    fwd = Transformer.from_crs("EPSG:4326", "EPSG:5070", always_xy=True).transform
+    inv = Transformer.from_crs("EPSG:5070", "EPSG:4326", always_xy=True).transform
+    area = unary_union([transform(fwd, Point(lo, la)).buffer(radius_km * 1000, resolution=32) for la, lo in pts])
+    area = transform(inv, area.simplify(2000))
+    fc = {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"radius_km": radius_km},
+                                                     "geometry": mapping(area)}]}
+    for f in ("area.geojson", "area_0.geojson"):
+        (work / f).write_text(json.dumps(fc))
+    lo0, la0, lo1, la1 = area.bounds
+    mpix = (la1 - la0) * (lo1 - lo0) / 0.005 ** 2 / 1e6
+    (work / "jobs.json").write_text(json.dumps([{"job": 0, "box": f"{la0:.2f},{la1:.2f},{lo0:.2f},{lo1:.2f}",
+                                                 "region": "area_0.geojson", "mpix": round(mpix, 1), "parts": 1}]))
+    info = {"day": day, "status": "ok", "max_cat": "", "source": f"within {radius_km:g} km of the deployment sites",
+            "jobs": 1, "mpix": round(mpix, 1)}
+    (work / "outlook.json").write_text(json.dumps(info))
+    return info
 
 
 def merge(day: str, pred: Path) -> pd.DataFrame:
@@ -86,7 +112,17 @@ def main() -> None:
     ap.add_argument("--scratch", default=str(Path.home() / "supercell-backfill-work"))
     ap.add_argument("--redo", nargs="*", default=[], help="days to run again even if in summary.csv")
     ap.add_argument("--no-publish", action="store_true", help="don't put finished days on the website")
+    ap.add_argument("--lift", action="store_true", help="the LIFT cases (ml/static/lift_days.json): area within "
+                    "--radius-km of each day's deployment sites, output in ~/supercell-lift, not published")
+    ap.add_argument("--radius-km", type=float, default=250.0)
     a = ap.parse_args()
+    lift = json.loads(LIFT_FILE.read_text()) if a.lift else None
+    if a.lift:
+        a.no_publish = True
+        if a.out == str(Path.home() / "supercell-backfill"):
+            a.out = str(Path.home() / "supercell-lift")
+        if a.scratch == str(Path.home() / "supercell-backfill-work"):
+            a.scratch = str(Path.home() / "supercell-lift-work")
     os.environ["PYTHONUNBUFFERED"] = "1"
     out, scratch = Path(a.out), Path(a.scratch)
     out.mkdir(parents=True, exist_ok=True)
@@ -101,8 +137,11 @@ def main() -> None:
         with urllib.request.urlopen(f"https://github.com/{REPO}/releases/download/ml-model-v1/mesonet.pt", timeout=120) as r:
             model.with_suffix(".part").write_bytes(r.read())
         model.with_suffix(".part").rename(model)
-    todo = [d for d in days_between(a.start, a.end) if d not in TRAIN_DAYS and d not in done]
-    log(f"{len(todo)} days to do ({a.start}-{a.end}, training days left out, {len(done)} already done); "
+    if lift:
+        todo = [d for d in lift if d not in done and (a.start <= d <= a.end or (a.start, a.end) == ("20220101", "20231231"))]
+    else:
+        todo = [d for d in days_between(a.start, a.end) if d not in TRAIN_DAYS and d not in done]
+    log(f"{len(todo)} days to do ({'LIFT cases' if lift else f'{a.start}-{a.end}, training days left out'}, {len(done)} already done); "
         f"{a.cores} cores x {a.threads} thread(s)")
     t_all = time.time()
     since_pub = 0
@@ -122,10 +161,16 @@ def main() -> None:
         shutil.rmtree(wd, ignore_errors=True)
         work = wd / "work"
         rec = {"day": day, "processed_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
+        if lift:
+            rec["case"] = lift[day]["label"]
         try:
-            run([PY, ROOT / "ml/auto_area.py", "--day", day, "--out", work, "--min-cat", "MRGL",
-                 "--region", ROOT / "ml/static/southeast_states.geojson", "--region-km", str(REGION_KM)], cwd=ROOT)
-            info = json.loads((work / "outlook.json").read_text())
+            if lift:
+                pts = [(x["lat"], x["lon"]) for x in lift[day]["deployments"] if "lat" in x]
+                info = points_area(day, pts, a.radius_km, work)
+            else:
+                run([PY, ROOT / "ml/auto_area.py", "--day", day, "--out", work, "--min-cat", "MRGL",
+                     "--region", ROOT / "ml/static/southeast_states.geojson", "--region-km", str(REGION_KM)], cwd=ROOT)
+                info = json.loads((work / "outlook.json").read_text())
             jobs = json.loads((work / "jobs.json").read_text()) if (work / "jobs.json").exists() else []
             rec.update(max_cat=info.get("max_cat") or "", areas=len(jobs), mpix=round(sum(j["mpix"] for j in jobs), 1))
             if info.get("status") != "ok" or not jobs:
@@ -140,8 +185,13 @@ def main() -> None:
                     yd.mkdir(exist_ok=True)
                     tr.to_csv(yd / f"{day}_tracks.csv", index=False, lineterminator="\n")
                     shutil.copy(work / "area.geojson", yd / f"{day}_area.geojson")
+                    mapargs = []
+                    if lift:
+                        (wd / "deploy.json").write_text(json.dumps(lift[day]["deployments"]))
+                        mapargs = ["--deployments", wd / "deploy.json", "--note", lift[day]["label"],
+                                   "--area-label", f"Analyzed: within {a.radius_km:g} km of the day's LIFT deployment sites"]
                     run([PY, ROOT / "ml/backfill_map.py", "--tracks", yd / f"{day}_tracks.csv", "--day", day,
-                         "--area", yd / f"{day}_area.geojson", "--out", yd / f"{day}_map.png"], cwd=ROOT)
+                         "--area", yd / f"{day}_area.geojson", "--out", yd / f"{day}_map.png", *mapargs], cwd=ROOT)
                     edge = tr[(tr.edge_start != "") | (tr.edge_end != "")].groupby(["supercell_id", "meso_id"]).ngroups
                     rec.update(status="tracks", supercells=tr.supercell_id.nunique(),
                                mesocyclones=tr.groupby(["supercell_id", "meso_id"]).ngroups, edge_flagged_mesos=edge,

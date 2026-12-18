@@ -29,4 +29,6 @@ unset PYTHONPATH PYTHONHOME
 # --publish-only: hand the finished days to the website now (works while a batch is running)
 if [ "${1:-}" = "--publish-only" ]; then exec "$PY" ml/backfill_publish.py "${2:-$HOME/supercell-backfill}"; fi
 # one backfill at a time (its own lock: the daily run is not blocked)
-exec flock -n /tmp/supercell-backfill.lock "$PY" ml/backfill.py "$@"
+LOCK=/tmp/supercell-backfill.lock
+case " $* " in *" --lift "*) LOCK=/tmp/supercell-lift.lock ;; esac   # the LIFT batch can run beside the other
+exec flock -n "$LOCK" "$PY" ml/backfill.py "$@"

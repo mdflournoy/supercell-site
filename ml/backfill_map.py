@@ -29,7 +29,9 @@ def rings(geom):
             yield np.asarray(r, float)
 
 
-def draw(tracks: pd.DataFrame, day: str, out: Path, area: Path | None = None, note: str = "") -> None:
+def draw(tracks: pd.DataFrame, day: str, out: Path, area: Path | None = None, note: str = "",
+         deployments: list | None = None,
+         area_label: str = "Analyzed: SPC 1300Z Marginal-or-higher + 100 km, within 100 km of LA, AR, MS, AL, GA, TN, KY (bold)") -> None:
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.patheffects as pe
@@ -46,8 +48,11 @@ def draw(tracks: pd.DataFrame, day: str, out: Path, area: Path | None = None, no
         tr[c] = pd.to_numeric(tr[c], errors="coerce")
     for c in ("edge_start", "edge_end", "stage"):
         tr[c] = tr[c].fillna("").astype(str) if c in tr else ""
-    la0, la1 = tr.lat.min() - 0.6, tr.lat.max() + 0.6
-    lo0, lo1 = tr.lon.min() - 0.8, tr.lon.max() + 0.8
+    dep = [d for d in (deployments or []) if "lat" in d]
+    lats = list(tr.lat) + [d["lat"] for d in dep]
+    lons = list(tr.lon) + [d["lon"] for d in dep]
+    la0, la1 = min(lats) - 0.6, max(lats) + 0.6
+    lo0, lo1 = min(lons) - 0.8, max(lons) + 0.8
     asp = 1 / np.cos(np.radians((la0 + la1) / 2))
     w = 14.0
     h = min(16.0, max(6.0, w * (la1 - la0) * asp / (lo1 - lo0) + 1.2))
@@ -65,10 +70,11 @@ def draw(tracks: pd.DataFrame, day: str, out: Path, area: Path | None = None, no
         for r in rings(f["geometry"]):
             if inbox(r):
                 ax.plot(r[:, 0], r[:, 1], color="#7a7a7a", lw=0.9, zorder=2)
-    for f in json.loads((ML_DIR / "static" / "southeast_states.geojson").read_text())["features"]:   # the region
-        for r in rings(f["geometry"]):
-            if inbox(r):
-                ax.plot(r[:, 0], r[:, 1], color="#3d3d3d", lw=1.6, zorder=2.1)
+    if not dep:
+        for f in json.loads((ML_DIR / "static" / "southeast_states.geojson").read_text())["features"]:   # the region
+            for r in rings(f["geometry"]):
+                if inbox(r):
+                    ax.plot(r[:, 0], r[:, 1], color="#3d3d3d", lw=1.6, zorder=2.1)
     if area and Path(area).exists():
         for f in json.loads(Path(area).read_text())["features"]:
             for r in rings(f["geometry"]):
@@ -99,6 +105,17 @@ def draw(tracks: pd.DataFrame, day: str, out: Path, area: Path | None = None, no
         ax.annotate(f"{sc}{mid} {s.t:%H%M}–{e.t:%H%M}", (s.lon, s.lat), xytext=(-3, 3), textcoords="offset points",
                     ha="right", va="bottom", fontsize=6.5, fontweight="bold", color="#222222", zorder=6, path_effects=halo)
 
+    if dep:   # LIFT deployment sites: one marker per site, instruments listed
+        sites = {}
+        for d in dep:
+            k = (round(d["lat"], 3), round(d["lon"], 3))
+            sites.setdefault(k, []).append(d)
+        for (la, lo), ds in sites.items():
+            ax.plot(lo, la, marker="X", ms=7, color="#1a7f37", mec="white", mew=0.8, zorder=7)
+            t0 = min(x.get("start", "") for x in ds)[11:16].replace(":", "")
+            names = sorted({x["instrument"] for x in ds})
+            ax.annotate(f"{'/'.join(names)} {t0}", (lo, la), xytext=(5, -4), textcoords="offset points", ha="left",
+                        va="top", fontsize=6, color="#1a7f37", zorder=7, path_effects=halo)
     sm = plt.cm.ScalarMappable(cmap=cmap, norm=norm)
     cb = fig.colorbar(sm, ax=ax, shrink=0.55, pad=0.01)
     cb.set_label("Peak 3–6 km AzShear within 2 km (10⁻³ s⁻¹; ≥ 15 at top color)")
@@ -108,14 +125,13 @@ def draw(tracks: pd.DataFrame, day: str, out: Path, area: Path | None = None, no
     nm = tr.groupby(["supercell_id", "meso_id"]).ngroups
     d0 = pd.Timestamp(day)
     ax.set_title(f"Automated mesocyclone tracks · 12Z {d0:%-d %b %Y} – 12Z {d0 + pd.Timedelta(days=1):%-d %b %Y} · "
-                 f"{nsc} supercells, {nm} mesocyclones", fontsize=11.5, loc="left")
-    if note:
-        ax.text(0, 1.005, note, transform=ax.transAxes, fontsize=7.5, color="#555555", va="bottom")
+                 f"{nsc} supercells, {nm} mesocyclones" + (f"\n{note}" if note else ""), fontsize=11.5, loc="left")
     ax.legend(handles=[
         Line2D([], [], color=PLASMA[6], lw=2.4, label="Mesocyclone detected by MesoNet v2 (colored by 3–6 km AzShear)"),
         Line2D([], [], color="#8a8a8a", lw=1.4, ls=(0, (2, 1.6)), label="Traced back along the reflectivity cell"),
         Line2D([], [], color="#e00000", lw=4, ls=(0, (2.2, 1.6)), label="Starts/ends at the edge of the area or 12Z–12Z window (likely cut off)"),
-        Line2D([], [], color="#2b6cb0", lw=1.0, ls=(0, (6, 4)), label="Analyzed: SPC 1300Z Marginal-or-higher + 100 km, within 100 km of LA, AR, MS, AL, GA, TN, KY (bold)"),
+        Line2D([], [], color="#2b6cb0", lw=1.0, ls=(0, (6, 4)), label=area_label),
+        *([Line2D([], [], marker="X", ls="", color="#1a7f37", ms=7, label="LIFT deployment site (instruments, first start time UTC)")] if dep else []),
         Line2D([], [], marker="o", ls="", color="#333333", ms=3.2, label="Label at track start: supercell+meso, first–last time (UTC)"),
     ], loc="lower right", fontsize=7.5, framealpha=0.92)
     fig.savefig(out, bbox_inches="tight", pad_inches=0.15)
@@ -128,8 +144,13 @@ def main() -> None:
     ap.add_argument("--day", required=True)
     ap.add_argument("--area", default=None)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--note", default="")
+    ap.add_argument("--deployments", default=None, help="JSON list of {instrument, lat, lon, start} (LIFT)")
+    ap.add_argument("--area-label", default=None)
     a = ap.parse_args()
-    draw(pd.read_csv(a.tracks, dtype=str, keep_default_na=False), a.day, Path(a.out), Path(a.area) if a.area else None)
+    kw = {"area_label": a.area_label} if a.area_label else {}
+    draw(pd.read_csv(a.tracks, dtype=str, keep_default_na=False), a.day, Path(a.out), Path(a.area) if a.area else None,
+         note=a.note, deployments=json.loads(Path(a.deployments).read_text()) if a.deployments else None, **kw)
 
 
 if __name__ == "__main__":
