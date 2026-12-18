@@ -431,12 +431,11 @@
           .on("mouseover", () => scList.forEach((si) => highlight(si, true))).on("mouseout", () => scList.forEach((si) => highlight(si, false))).addTo(layer));
       }
     }
-    // AI part, LIFT field case picked: the box(es) the model ran on (dashed gray) and the platform sites
+    // AI part, LIFT field case picked: the area the model covered (dashed gray) and the platform sites
     const liftC = AUTO && dayOnly != null && C[dayOnly].auto && C[dayOnly].auto.source === "lift" ? C[dayOnly].auto : null;
     if (liftC) {
-      for (const [la0, la1, lo0, lo1] of liftC.boxes || [])
-        L.polyline([[la0, lo0], [la0, lo1], [la1, lo1], [la1, lo0], [la0, lo0]], { renderer, color: css("--muted"), weight: 1.6, opacity: 0.85,
-          dashArray: "6 5", interactive: false }).addTo(layer);
+      for (const ring of liftC.area || [])   // the area the model covered (within 250 km of the sites)
+        L.polyline(ring, { renderer, color: css("--muted"), weight: 1.6, opacity: 0.85, dashArray: "6 5", interactive: false }).addTo(layer);
       if ($("showPlat").checked) {
         const sites = new Map();
         for (const p of liftC.platforms || []) {

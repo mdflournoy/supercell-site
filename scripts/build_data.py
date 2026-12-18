@@ -216,15 +216,14 @@ def main() -> None:
                 # LIFT field cases: the box(es) the model ran on (auto/areas/<day>.geojson) and the platform sites
                 day = c["file"][:8]
                 af = Path("auto/areas") / f"{day}.geojson"
-                if af.exists():
-                    boxes = []
+                if af.exists():   # outline(s) of the analysed area, as [lat, lon] rings
+                    rings = []
                     for f in json.loads(af.read_text())["features"]:
                         g = f["geometry"]
                         polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
                         for poly in polys:
-                            xs = [p[0] for p in poly[0]]; ys = [p[1] for p in poly[0]]
-                            boxes.append([round(min(ys), 3), round(max(ys), 3), round(min(xs), 3), round(max(xs), 3)])
-                    c["auto"]["boxes"] = boxes
+                            rings.append([[round(p[1], 3), round(p[0], 3)] for p in poly[0]])
+                    c["auto"]["area"] = rings
                 lf = Path("ml/static/lift_days.json")
                 if lf.exists():
                     dep = json.loads(lf.read_text()).get(day, {}).get("deployments", [])
