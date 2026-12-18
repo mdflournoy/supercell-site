@@ -110,7 +110,8 @@ jobs:
             echo "no changes"
           else
             git commit -m "Update renumbered tracks, AzShear series and HRRR environments"
-            git pull --rebase origin main && git push origin HEAD:main
+            # several workflows save to main (backfill, radar, 12Z runs): retry on a race
+            for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; [ $i = 5 ] && exit 1; sleep $((i * 10)); done
           fi
 
       - name: Automated-track site files (built from what the 12Z update saved; nothing is downloaded or recomputed)
