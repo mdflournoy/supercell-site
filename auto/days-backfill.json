@@ -3442,5 +3442,17 @@
   "supercells": 6,
   "mesos": 6,
   "processed_utc": "2026-12-18T16:35Z"
+ },
+ "20250424": {
+  "status": "tracks",
+  "source": "lift",
+  "region": "LIFT field case: within 250 km of the day's deployment sites",
+  "case": "2025_04_24-C13  (IOP4)",
+  "max_cat": null,
+  "areas": 1,
+  "mpix": 1.1,
+  "supercells": 7,
+  "mesos": 8,
+  "processed_utc": "2026-12-18T16:38Z"
  }
 }
