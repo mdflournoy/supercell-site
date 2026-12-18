@@ -183,6 +183,9 @@ def main() -> None:
                     yd = out / day[:4]
                     yd.mkdir(exist_ok=True)
                     tr.to_csv(yd / f"{day}_tracks.csv", index=False, lineterminator="\n")
+                    if lift:   # also in the hand-tracking format, for the tracker software
+                        from to_tracker_csv import convert
+                        convert(yd / f"{day}_tracks.csv")
                     shutil.copy(work / "area.geojson", yd / f"{day}_area.geojson")
                     mapargs = []
                     if lift:
