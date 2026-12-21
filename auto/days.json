@@ -163,5 +163,16 @@
   "processed_utc": "2026-12-20T12:25Z",
   "supercells": 0,
   "mesos": 0
+ },
+ "20261220": {
+  "status": "no_supercells",
+  "max_cat": "TSTM",
+  "outlook": "https://www.spc.noaa.gov/products/outlook/archive/2026/day1otlk_20261220_1300_cat.nolyr.geojson",
+  "buffer_km": 100.0,
+  "areas": 2,
+  "mpix": 6.8,
+  "processed_utc": "2026-12-21T12:30Z",
+  "supercells": 0,
+  "mesos": 0
  }
 }
