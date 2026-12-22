@@ -4,10 +4,10 @@
  "started": "2026-12-22T12:20:13Z",
  "areas": {
   "0": "done",
-  "1": "queued",
+  "1": "running",
   "2": "queued"
  },
- "updated": "2026-12-22T12:26:26Z",
+ "updated": "2026-12-22T12:26:28Z",
  "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/local-bigbang5.winstorm.nssl",
  "stage": "model",
  "message": "Running MesoNet v2 on 64 cores, 3 areas of the 1300Z thunder outlook (highest risk TSTM, 10 M grid points)"
