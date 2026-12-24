@@ -196,5 +196,16 @@
   "processed_utc": "2026-12-23T13:07Z",
   "supercells": 61,
   "mesos": 65
+ },
+ "20261223": {
+  "status": "tracks",
+  "max_cat": "SLGT",
+  "outlook": "https://www.spc.noaa.gov/products/outlook/archive/2026/day1otlk_20261223_1300_cat.nolyr.geojson",
+  "buffer_km": 100.0,
+  "areas": 1,
+  "mpix": 22.0,
+  "processed_utc": "2026-12-24T12:54Z",
+  "supercells": 29,
+  "mesos": 32
  }
 }
