@@ -1,10 +1,10 @@
 {
- "started": "2026-12-23T13:51:19+00:00",
+ "started": "2026-12-24T13:20:55+00:00",
  "errors": [],
  "hours_needed": 0,
  "storm_hours_needed": 0,
- "finished": "2026-12-23T13:51:22+00:00",
- "minutes": 0.1,
+ "finished": "2026-12-24T13:20:58+00:00",
+ "minutes": 0.0,
  "events": 56,
  "hours_done": 0,
  "hours_failed": 0,
@@ -13,6 +13,6 @@
  "secs_per_hour_median": null,
  "storm_hours_written": 1724,
  "storm_hours_missing": 0,
- "cache_entries": 11893,
+ "cache_entries": 12005,
  "new_cache_entries": 0
 }
