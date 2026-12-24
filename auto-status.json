@@ -1,12 +1,12 @@
 {
  "day": "20261223",
- "run_id": "local-bigbang5.winstorm.nssl",
+ "run_id": "51589101422",
  "started": "2026-12-24T12:20:16Z",
  "areas": {
   "0": "done"
  },
- "updated": "2026-12-24T12:53:21Z",
- "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/local-bigbang5.winstorm.nssl",
+ "updated": "2026-12-24T12:54:54Z",
+ "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/51589101422",
  "stage": "publishing",
- "message": "Model finished; GitHub is computing environments and warnings"
+ "message": "Model finished; computing HRRR environments and warnings, building the site files"
 }
