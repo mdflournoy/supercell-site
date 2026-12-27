@@ -1,10 +1,10 @@
 {
- "started": "2026-12-27T12:39:38+00:00",
+ "started": "2026-12-27T13:00:17+00:00",
  "errors": [],
  "hours_needed": 0,
  "storm_hours_needed": 0,
- "finished": "2026-12-27T12:39:42+00:00",
- "minutes": 0.1,
+ "finished": "2026-12-27T13:00:20+00:00",
+ "minutes": 0.0,
  "events": 56,
  "hours_done": 0,
  "hours_failed": 0,
