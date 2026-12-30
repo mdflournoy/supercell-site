@@ -1,0 +1,18 @@
+supercell_id,meso_id,time_utc,lat,lon,dissipation,primary_sup,genesis
+A,1,2023-05-05T18:12:29+00:00,31.96704,-90.40208,upscale,,mode transition
+A,1,2023-05-05T18:17:58+00:00,31.94415,-90.36741,upscale,,mode transition
+A,1,2023-05-05T18:23:26+00:00,31.92491,-90.33816,upscale,,mode transition
+A,1,2023-05-05T18:28:54+00:00,31.89927,-90.30024,upscale,,mode transition
+A,1,2023-05-05T18:34:29+00:00,31.86721,-90.25041,upscale,,mode transition
+A,1,2023-05-05T18:40:04+00:00,31.84889,-90.20166,upscale,,mode transition
+A,1,2023-05-05T18:45:40+00:00,31.83790,-90.14858,upscale,,mode transition
+A,1,2023-05-05T18:51:16+00:00,31.81860,-90.09581,upscale,,mode transition
+A,1,2023-05-05T18:57:00+00:00,31.79767,-90.03855,upscale,,mode transition
+A,1,2023-05-05T19:02:27+00:00,31.77935,-89.99521,upscale,,mode transition
+A,1,2023-05-05T19:07:55+00:00,31.77288,-89.95358,upscale,,mode transition
+A,1,2023-05-05T19:13:24+00:00,31.75181,-89.90483,upscale,,mode transition
+A,1,2023-05-05T19:19:28+00:00,31.74448,-89.87342,upscale,,mode transition
+A,1,2023-05-05T19:25:32+00:00,31.73807,-89.84525,upscale,,mode transition
+A,1,2023-05-05T19:31:36+00:00,31.73074,-89.80625,upscale,,mode transition
+
+Tornadoes
