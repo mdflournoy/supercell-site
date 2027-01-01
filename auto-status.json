@@ -5,8 +5,9 @@
  "areas": {
   "0": "done"
  },
- "updated": "2027-01-01T12:30:59Z",
+ "updated": "2027-01-01T12:32:54Z",
  "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/53138589594",
- "stage": "publishing",
- "message": "Model finished; computing HRRR environments and warnings, building the site files"
+ "stage": "deploying",
+ "message": "Publishing to the site",
+ "result": "2 supercells, 2 mesocyclones"
 }
