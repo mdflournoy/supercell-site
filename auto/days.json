@@ -284,5 +284,16 @@
   "processed_utc": "2026-12-31T12:30Z",
   "supercells": 0,
   "mesos": 0
+ },
+ "20261231": {
+  "status": "tracks",
+  "max_cat": "MRGL",
+  "outlook": "https://www.spc.noaa.gov/products/outlook/archive/2026/day1otlk_20261231_1300_cat.nolyr.geojson",
+  "buffer_km": 100.0,
+  "areas": 1,
+  "mpix": 7.6,
+  "processed_utc": "2027-01-01T12:31Z",
+  "supercells": 2,
+  "mesos": 2
  }
 }
