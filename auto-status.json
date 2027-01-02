@@ -5,9 +5,10 @@
  "areas": {
   "0": "done"
  },
- "updated": "2027-01-02T12:27:55Z",
+ "updated": "2027-01-02T12:28:45Z",
  "run_url": "https://github.com/mdflournoy/supercell-site/actions/runs/53297076478",
- "stage": "deploying",
- "message": "Publishing to the site",
- "result": "no automated mid-level mesocyclones found"
+ "stage": "done",
+ "message": "Published; radar loop follows in about 20 minutes",
+ "result": "no automated mid-level mesocyclones found",
+ "published": "2027-01-02T12:28:44Z"
 }
